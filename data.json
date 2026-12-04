@@ -1,0 +1,22 @@
+{
+  "term": "2026 秋季学期",
+  "note": "",
+  "days": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+  "slots": [
+    { "name": "1-2节", "time": "08:00-09:40" },
+    { "name": "3-4节", "time": "10:00-11:40" },
+    { "name": "5-6节", "time": "14:00-15:40" },
+    { "name": "7-8节", "time": "16:00-17:40" },
+    { "name": "9-10节", "time": "19:00-20:40" }
+  ],
+  "courses": [
+    { "day": 0, "slot": 0, "name": "植物病理学", "room": "32教B201", "teacher": "张老师", "color": "#2f6df6" },
+    { "day": 0, "slot": 2, "name": "农业昆虫学", "room": "31教A305", "teacher": "李老师", "color": "#12a678" },
+    { "day": 1, "slot": 1, "name": "普通化学", "room": "化院302", "teacher": "王老师", "color": "#f0852e" },
+    { "day": 2, "slot": 0, "name": "植物生理学", "room": "32教A101", "teacher": "刘老师", "color": "#7c5cf5" },
+    { "day": 2, "slot": 3, "name": "英语（四级）", "room": "外语楼204", "teacher": "陈老师", "color": "#e0567a" },
+    { "day": 3, "slot": 1, "name": "微生物学", "room": "生科楼B212", "teacher": "赵老师", "color": "#0e9fbb" },
+    { "day": 4, "slot": 2, "name": "作物栽培学", "room": "33教C402", "teacher": "孙老师", "color": "#5b6b8c" }
+  ],
+  "updatedAt": "2026-12-04 14:40"
+}

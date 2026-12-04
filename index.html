@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2f6df6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的课表">
+<title>我的课表</title>
+<style>
+:root{
+  --blue:#2f6df6; --ink:#1b2030; --sub:#78829a; --line:#e7ebf3;
+  --bg:#f3f5fa; --card:#ffffff; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.55;
+  padding:0 0 env(safe-area-inset-bottom);
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 40px}
+
+/* 顶栏 */
+.top{
+  position:sticky;top:0;z-index:20;backdrop-filter:saturate(180%) blur(14px);
+  background:rgba(243,245,250,.9); border-bottom:1px solid rgba(231,235,243,.9);
+  padding-top:env(safe-area-inset-top);
+}
+.top-in{max-width:760px;margin:0 auto;padding:12px 14px 10px}
+.hd{display:flex;align-items:flex-start;gap:10px}
+.hd h1{font-size:21px;margin:0;font-weight:650;letter-spacing:.3px;flex:1}
+.hd .sub{font-size:12px;color:var(--sub);margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:#3ecf8e;margin-top:7px;flex:none}
+.dot.off{background:#c9cfdd}
+
+/* 学校切换 */
+.schoolbar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.seg{display:flex;gap:4px;background:#e8ecf5;border-radius:11px;padding:3px;flex:1}
+.seg .s{
+  flex:1;text-align:center;padding:7px 4px;border-radius:8px;font-size:13px;color:#59637a;
+  cursor:pointer;user-select:none;transition:.18s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.seg .s.on{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(20,40,90,.10)}
+.season{
+  flex:none;font-size:12px;padding:6px 11px;border-radius:20px;font-weight:600;
+  background:#e9f1ff;color:#2f6df6;white-space:nowrap
+}
+.season.none{background:#eff1f6;color:#8b95ab;font-weight:500}
+
+.tabs{display:flex;gap:6px;margin-top:9px;background:#e8ecf5;border-radius:11px;padding:4px}
+.tab{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13.5px;color:#59637a;cursor:pointer;user-select:none}
+.tab.on{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(20,40,90,.10)}
+
+/* 今日卡 */
+.today{
+  background:linear-gradient(135deg,#2f6df6,#5b8cf7 55%,#7aa5ff);
+  color:#fff;border-radius:var(--radius);padding:15px 16px 13px;margin:14px 0 12px;
+  box-shadow:0 6px 20px rgba(47,109,246,.24)
+}
+.today .row1{display:flex;align-items:baseline;gap:8px}
+.today .lab{font-size:12px;opacity:.85}
+.today .day{font-size:17px;font-weight:650}
+.today .cnt{margin-left:auto;font-size:12px;opacity:.9;background:rgba(255,255,255,.18);padding:2px 9px;border-radius:20px}
+.today ul{margin:9px 0 0;padding:0;list-style:none}
+.today li{display:flex;gap:9px;font-size:13px;padding:4px 0;align-items:center}
+.today li .t{opacity:.8;font-variant-numeric:tabular-nums;min-width:94px;font-size:12px}
+.today li .n{font-weight:600}
+.today li .r{opacity:.85;font-size:12px}
+.today .none{font-size:13px;opacity:.9;margin-top:6px}
+
+/* 课表 */
+.card{background:var(--card);border-radius:var(--radius);padding:7px;box-shadow:0 2px 10px rgba(23,44,95,.06)}
+.grid{display:grid;gap:4px;width:100%}
+.grid .hd-cell{font-size:11.5px;color:var(--sub);font-weight:600;text-align:center;padding:3px 0;overflow:hidden}
+.grid .hd-cell.cur{color:var(--blue)}
+.grid .hd-cell.corner{font-size:10.5px;color:#a0a9bd;font-weight:500}
+.grid .slot{display:flex;flex-direction:column;justify-content:center;align-items:center;
+  line-height:1.25;overflow:hidden;text-align:center}
+.grid .slot .s1{color:#5b6680;font-size:10.5px;font-weight:700}
+.grid .slot .s2{color:#9aa4b8;font-size:9px;font-variant-numeric:tabular-nums;margin-top:1px}
+.grid .cell{
+  height:58px;border-radius:9px;background:#f7f9fd;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:3px 2px;overflow:hidden;transition:transform .12s;
+}
+.grid .cell:active{transform:scale(.95)}
+.grid .cell.has{box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
+.grid .cn{font-size:10.5px;font-weight:650;line-height:1.2;word-break:break-word;text-align:center;max-height:3.6em;overflow:hidden}
+.grid .cr{font-size:9px;opacity:.82;margin-top:2px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.grid .cn.dark{color:#27303f}
+.hint{font-size:12px;color:var(--sub);text-align:center;margin:10px 0 0}
+
+/* 表单 */
+.sec{background:var(--card);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(23,44,95,.06)}
+.sec h2{font-size:15px;margin:0 0 4px;font-weight:650}
+.sec .desc{font-size:12.5px;color:var(--sub);margin:0 0 12px;line-height:1.6}
+label.f{display:block;font-size:12.5px;color:#5b6680;margin:10px 0 5px;font-weight:500}
+input,select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  font-size:14px;font-family:inherit;color:var(--ink);background:#fbfcfe;outline:none
+}
+input:focus,select:focus{border-color:#b9cdfb;background:#fff}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:11px;background:var(--blue);
+  color:#fff;font-size:15px;font-weight:600;font-family:inherit;margin-top:14px;cursor:pointer}
+.btn:active{opacity:.85}
+.btn.ghost{background:#f0f3fa;color:#4a556e;font-size:14px}
+.btn.line{background:#fff;color:var(--blue);border:1.5px solid #d3dffb}
+.btn:disabled{opacity:.5}
+.msg{font-size:12.5px;margin-top:10px;line-height:1.6;word-break:break-all}
+.msg.ok{color:#16a34a}.msg.err{color:#dc2626}.msg.info{color:#5b6680}
+.urlbox{margin-top:12px;background:#f4f7ff;border:1px dashed #c9d8fb;border-radius:10px;padding:11px 12px;
+  font-size:12.5px;color:#2f6df6;word-break:break-all;line-height:1.55}
+.mini{background:#f0f3fa;color:#4a556e;border:none;border-radius:8px;padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer}
+.ttblk{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:12px;background:#fbfcfe}
+.ttblk .tt{display:flex;align-items:center;margin-bottom:8px}
+.ttblk .tt h3{margin:0;font-size:13.5px;font-weight:650;flex:1;color:#3c465c}
+.ttrow{display:grid;grid-template-columns:46px 1fr 1fr 1.5fr 30px;gap:5px;align-items:center;margin-bottom:7px}
+.ttrow input{padding:7px 4px;font-size:12px;text-align:center;border-radius:8px}
+.ttrow .hd2{font-size:10px;color:#a0a9bd;text-align:center}
+.delbtn{background:#fff2f2;color:#d93636;border:none;border-radius:8px;padding:8px 0;font-size:12px;font-family:inherit;cursor:pointer}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(18,26,44,.42);z-index:60;display:none;
+  align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.mask.on{display:flex}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .sh{display:flex;align-items:center;margin-bottom:6px}
+.sheet .sh h3{margin:0;font-size:16px;font-weight:650;flex:1}
+.sheet .sh .x{font-size:13px;color:var(--sub);padding:6px}
+.sheet .shsub{font-size:12.5px;color:#78829a;margin-bottom:12px}
+.colors{display:flex;gap:9px;margin-top:12px}
+.sw{width:30px;height:30px;border-radius:9px;cursor:pointer;position:relative}
+.sw.on:after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.sheet .acts{display:flex;gap:10px;margin-top:18px}
+.sheet .acts button{flex:1;margin-top:0}
+.del{background:#fff2f2;color:#d93636;border:none;border-radius:11px;padding:12px;font-size:14.5px;font-family:inherit;font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(10px);
+  background:rgba(26,32,48,.92);color:#fff;padding:10px 16px;border-radius:22px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:80;max-width:80vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.footer{text-align:center;font-size:11.5px;color:#a0a9bd;padding:8px 0 20px}
+
+/* 照片导课 */
+.drop{border:1.5px dashed #c9d8fb;border-radius:12px;background:#f7faff;padding:22px 14px;text-align:center;cursor:pointer}
+.drop:active{background:#eef4ff}
+.drop-ico{font-size:26px;color:#9db7f7;line-height:1}
+.drop-t{font-size:14px;color:#3f74e0;font-weight:600;margin-top:6px}
+.drop-s{font-size:11.5px;color:#9aa4b8;margin-top:4px}
+.bar{height:6px;background:#eef1f8;border-radius:6px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+.orc{display:grid;grid-template-columns:22px 1fr 1fr 28px;gap:6px;align-items:center;
+  background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px}
+.orc .ck{width:18px;height:18px;accent-color:var(--blue)}
+.orc select{padding:7px 4px;font-size:12px;border-radius:8px}
+.orc .n{grid-column:2 / 4}
+.orc .r{grid-column:2 / 4}
+.orc input{padding:8px 10px;font-size:13px}
+.orc .x{background:#fff2f2;color:#d93636;border:none;border-radius:8px;height:30px;font-size:13px;cursor:pointer}
+.orc .nm{font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="hd">
+      <div style="flex:1">
+        <h1 id="appTitle">我的课表</h1>
+        <div class="sub" id="subTitle">2026 秋季学期</div>
+      </div>
+      <div class="dot off" id="statusDot"></div>
+    </div>
+    <div class="schoolbar">
+      <div class="seg" id="schoolSeg"></div>
+      <div class="season none" id="seasonBadge">固定作息</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" data-tab="view">课表</div>
+      <div class="tab" data-tab="ocr">导课</div>
+      <div class="tab" data-tab="sync">发布</div>
+      <div class="tab" data-tab="set">设置</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- 课表 -->
+  <div id="pane-view">
+    <div class="today" id="todayCard"></div>
+    <div class="card"><div class="grid" id="grid"></div></div>
+    <div class="hint" id="gridHint">点击任意格子即可添加 / 修改课程</div>
+  </div>
+
+  <!-- 照片导课 -->
+  <div id="pane-ocr" style="display:none">
+    <div class="sec">
+      <h2>拍照 / 上传课表截图</h2>
+      <p class="desc">把教务系统或同学发来的课表截图传上来，自动认成课程。识别靠本地浏览器做，图片不会上传到任何服务器。</p>
+      <input type="file" id="fPhoto" accept="image/*" style="display:none">
+      <div class="drop" id="dropBox">
+        <div class="drop-ico">＋</div>
+        <div class="drop-t">点这里选图片</div>
+        <div class="drop-s">支持相册照片 / 截图，单张最好只拍一张课表</div>
+      </div>
+      <div id="photoPrev" style="display:none;margin-top:12px">
+        <img id="prevImg" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+      </div>
+      <button class="btn" id="btnOcr" disabled>开始识别</button>
+      <div class="msg info" id="ocrMsg" style="margin-top:10px">
+        首次识别要下载约 20MB 中文识别包（只下一次），之后几秒就好。
+      </div>
+      <div class="bar" id="ocrBar" style="display:none"><i></i></div>
+    </div>
+
+    <div class="sec" id="ocrResult" style="display:none">
+      <h2>识别结果 <span id="ocrCount" style="font-weight:500;color:#78829a;font-size:12px"></span></h2>
+      <p class="desc">文字识别一定会有错字，请核对课程名和地点再导入。周几/节次可以直接改。</p>
+      <div id="ocrList"></div>
+      <button class="btn" id="btnOcrImport">导入到「<span id="ocrSchoolName"></span>」</button>
+      <button class="btn ghost" id="btnOcrAgain">重新识别</button>
+    </div>
+  </div>
+
+  <!-- 发布同步 -->
+  <div id="pane-sync" style="display:none">
+    <div class="sec">
+      <h2>把课表发布到网上</h2>
+      <p class="desc">两所学校的数据都在同一个 data.json 里。发布成功后，这个网址就是 App 的数据源。</p>
+      <label class="f">GitHub 用户名（或组织名）</label>
+      <input id="fOwner" placeholder="例如 zengpeng2024">
+      <label class="f">仓库名 Repository</label>
+      <input id="fRepo" placeholder="例如 timetable">
+      <label class="f">分支 Branch</label>
+      <input id="fBranch" value="main">
+      <label class="f">数据文件路径</label>
+      <input id="fPath" value="data.json">
+      <label class="f">访问令牌 Token（只存本机，用于写入）</label>
+      <input id="fToken" type="password" placeholder="github_pat_… 或 ghp_…">
+      <button class="btn" id="btnPublish">发布 / 更新到网站</button>
+      <div class="msg info" id="pubMsg"></div>
+      <div class="urlbox" id="urlBox" style="display:none"></div>
+    </div>
+
+    <div class="sec">
+      <h2>从网上拉取课表</h2>
+      <p class="desc">换手机或换浏览器时，用数据地址把网上的课表拉回本地。</p>
+      <label class="f">数据地址（.json）</label>
+      <input id="fPull" placeholder="https://你的用户名.github.io/timetable/data.json">
+      <button class="btn line" id="btnPull">从网址导入</button>
+      <div class="msg info" id="pullMsg"></div>
+    </div>
+
+    <div class="sec">
+      <h2>手动备份</h2>
+      <button class="btn ghost" id="btnDownload">下载 data.json 文件</button>
+      <button class="btn ghost" id="btnCopyJson">复制课表数据（JSON）</button>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div id="pane-set" style="display:none">
+    <div class="sec">
+      <h2>学期信息</h2>
+      <label class="f">学期名称</label>
+      <input id="fTerm" placeholder="2026 秋季学期">
+    </div>
+
+    <div class="sec">
+      <h2>夏时令区间</h2>
+      <p class="desc">到了这些月份自动用夏时令，其余月份用冬时令。只影响吉首大学。</p>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="sumFrom" style="flex:1"></select>
+        <span style="color:#78829a;font-size:13px">月 至</span>
+        <select id="sumTo" style="flex:1"></select>
+        <span style="color:#78829a;font-size:13px">月</span>
+      </div>
+      <div class="msg info" id="seasonNow"></div>
+    </div>
+
+    <div class="sec">
+      <h2>作息时间表</h2>
+      <p class="desc" id="ttDesc">修改当前学校每节课的上课时间与课间休息。</p>
+      <div id="ttEditor"></div>
+    </div>
+
+    <div class="sec">
+      <h2>危险操作</h2>
+      <button class="btn ghost" id="btnClear">清空当前学校的课程</button>
+      <p class="desc" style="margin-top:10px">只影响本机数据，不影响已发布到网站的文件。</p>
+    </div>
+  </div>
+
+  <div class="footer">课表 · 数据存于你自己的网站</div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="mask" id="mask">
+  <div class="sheet">
+    <div class="sh"><h3 id="shTitle">添加课程</h3><div class="x" id="shClose">关闭</div></div>
+    <div class="shsub" id="shSub"></div>
+    <label class="f">课程名称</label>
+    <input id="inName" placeholder="例如 植物病理学">
+    <label class="f">上课地点</label>
+    <input id="inRoom" placeholder="例如 32教B201">
+    <label class="f">任课教师</label>
+    <input id="inTeacher" placeholder="例如 张老师">
+    <label class="f">颜色</label>
+    <div class="colors" id="colors"></div>
+    <div class="acts">
+      <button class="del" id="btnDel">删除</button>
+      <button class="btn" id="btnSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 默认数据 ==================== */
+const LS_KEY = 'timetable-data-v2';
+const CFG_KEY = 'timetable-cfg-v1';
+const PALETTE = ['#2f6df6','#7c5cf5','#e0567a','#f0852e','#12a678','#0e9fbb','#5b6b8c','#b08327'];
+const DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+
+const cp = o => Object.assign({rest:''}, o);
+
+function defaultData(){
+  return {
+    term: '2026 秋季学期',
+    updatedAt: '',
+    days: DAYS.slice(),
+    summer: {fromMonth: 5, toMonth: 9},
+    defaultSchool: 'jsu',
+    schools: [
+      {
+        id: 'jsu', name: '吉首大学', seasonal: true,
+        timetables: {
+          summer: { label: '夏时令', slots: [
+            cp({name:'第1节', start:'08:00', end:'09:40', rest:'08:45-08:55'}),
+            cp({name:'第2节', start:'10:10', end:'11:50', rest:'10:55-11:05'}),
+            cp({name:'第3节', start:'15:00', end:'16:40', rest:'15:45-15:55'}),
+            cp({name:'第4节', start:'16:50', end:'18:30', rest:'17:35-17:45'}),
+            cp({name:'第5节', start:'19:30', end:'21:10', rest:'20:15-20:25'})
+          ]},
+          winter: { label: '冬时令', slots: [
+            cp({name:'第1节', start:'08:00', end:'09:40', rest:'08:45-08:55'}),
+            cp({name:'第2节', start:'10:10', end:'11:50', rest:'10:55-11:05'}),
+            cp({name:'第3节', start:'14:30', end:'16:10', rest:'15:15-15:25'}),
+            cp({name:'第4节', start:'16:20', end:'18:00', rest:'17:05-17:15'}),
+            cp({name:'第5节', start:'19:00', end:'20:40', rest:'19:45-19:50'})
+          ]}
+        },
+        courses: []
+      },
+      {
+        id: 'cqwu', name: '重庆文理学院', seasonal: false,
+        timetables: {
+          default: { label: '固定作息', slots: [
+            cp({name:'第1节', start:'08:20', end:'10:00', rest:'09:05-09:15'}),
+            cp({name:'第2节', start:'10:20', end:'12:00', rest:'11:05-11:15'}),
+            cp({name:'第3节', start:'14:30', end:'16:10', rest:'15:15-15:25'}),
+            cp({name:'第4节', start:'16:20', end:'18:00', rest:'17:05-17:15'}),
+            cp({name:'第5节', start:'19:00', end:'20:40', rest:'19:45-19:55'})
+          ]}
+        },
+        courses: []
+      }
+    ]
+  };
+}
+
+let D = load();
+let curSchoolId = '';
+let curTab = 'view';
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return normalize(JSON.parse(raw));
+  }catch(e){}
+  return defaultData();
+}
+
+function normalize(o){
+  const base = defaultData();
+  const d = Object.assign({}, base, o || {});
+  d.days = (Array.isArray(d.days) && d.days.length) ? d.days : base.days.slice();
+  d.summer = Object.assign({fromMonth:5, toMonth:9}, d.summer || {});
+
+  // 兼容老版本（只有 slots + courses 的平铺数据）
+  if(!Array.isArray(d.schools) || !d.schools.length){
+    const oldSlots = (o && Array.isArray(o.slots)) ? o.slots : base.schools[0].timetables.summer.slots;
+    d.schools = [{
+      id: 'custom',
+      name: (o && o.term) || '我的课表',
+      seasonal: false,
+      timetables: { default: { label: '固定作息', slots: oldSlots.map(s => ({
+        name: s.name || '',
+        start: s.start || (s.time||'').split('-')[0] || '',
+        end: s.end || (s.time||'').split('-')[1] || '',
+        rest: s.rest || ''
+      })) } },
+      courses: Array.isArray(o && o.courses) ? o.courses : []
+    }];
+  }
+
+  d.schools.forEach(sc => {
+    sc.id = sc.id || ('s' + Math.random().toString(36).slice(2,6));
+    sc.name = sc.name || '未命名学校';
+    sc.seasonal = !!sc.seasonal;
+    if(!sc.timetables || typeof sc.timetables !== 'object') sc.timetables = {};
+    if(!Object.keys(sc.timetables).length){
+      sc.timetables = { default: { label: '固定作息',
+        slots: base.schools[0].timetables.summer.slots.map(s => Object.assign({}, s)) } };
+    }
+    Object.keys(sc.timetables).forEach(k => {
+      const tt = sc.timetables[k] || {};
+      tt.label = tt.label || (k === 'summer' ? '夏时令' : k === 'winter' ? '冬时令' : '固定作息');
+      if(!Array.isArray(tt.slots) || !tt.slots.length) tt.slots = base.schools[0].timetables.summer.slots.map(s => Object.assign({}, s));
+      tt.slots.forEach(s => {
+        s.name = s.name || '';
+        s.start = s.start || (s.time||'').split('-')[0] || '';
+        s.end = s.end || (s.time||'').split('-')[1] || '';
+        s.rest = s.rest || '';
+      });
+      sc.timetables[k] = tt;
+    });
+    if(!Array.isArray(sc.courses)) sc.courses = [];
+    sc.courses = sc.courses.map(c => ({
+      day: +c.day, slot: +c.slot,
+      name: String(c.name || ''), room: String(c.room || ''),
+      teacher: String(c.teacher || ''), color: c.color || PALETTE[0]
+    })).filter(c => c.name && c.day >= 0 && c.slot >= 0);
+  });
+
+  if(!d.schools.some(s => s.id === d.defaultSchool)) d.defaultSchool = d.schools[0].id;
+  return d;
+}
+
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(D)); }
+function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); }catch(e){ return {}; } }
+function setCfg(o){ localStorage.setItem(CFG_KEY, JSON.stringify(Object.assign(cfg(), o))); }
+
+/* ==================== 当前学校 / 时令 ==================== */
+function S(){
+  let s = D.schools.find(x => x.id === curSchoolId);
+  if(!s){ s = D.schools[0]; curSchoolId = s.id; }
+  return s;
+}
+function isSummer(){
+  const m = new Date().getMonth() + 1;
+  const f = +D.summer.fromMonth || 5, t = +D.summer.toMonth || 9;
+  return f <= t ? (m >= f && m <= t) : (m >= f || m <= t);
+}
+function seasonKey(){
+  const s = S();
+  if(!s.seasonal) return 'default';
+  return isSummer() ? 'summer' : 'winter';
+}
+function TT(){
+  const s = S();
+  const keys = Object.keys(s.timetables);
+  return s.timetables[seasonKey()] || s.timetables[keys[0]];
+}
+function SL(){ return TT().slots; }
+function seasonLabel(){
+  const s = S();
+  if(!s.seasonal) return '固定作息';
+  return TT().label || (seasonKey() === 'summer' ? '夏时令' : '冬时令');
+}
+function findCourse(d, s){ return S().courses.find(c => c.day === d && c.slot === s) || null; }
+
+/* ==================== 工具 ==================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const HEX_RGB = h => {
+  h = String(h).replace('#','');
+  if(h.length === 3) h = h.split('').map(x=>x+x).join('');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+};
+const mix = (hex, t) => {
+  const [r,g,b] = HEX_RGB(hex);
+  const f = v => Math.round(v + (255-v)*t);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+};
+function todayIndex(){
+  const jsDay = new Date().getDay();
+  return jsDay === 0 ? 6 : jsDay - 1;
+}
+function nowStr(){
+  const t = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
+}
+
+/* ==================== 渲染 ==================== */
+function renderAll(){
+  $('appTitle').textContent = D.term || '我的课表';
+  const s = S();
+  $('subTitle').textContent = `${s.name} · ${seasonLabel()}`;
+  renderSchoolSeg();
+  renderGrid();
+  renderToday();
+  if(curTab === 'set') renderSettings();
+  const c = cfg();
+  if(c.owner) $('fOwner').value = c.owner;
+  if(c.repo) $('fRepo').value = c.repo;
+  if(c.branch) $('fBranch').value = c.branch;
+  if(c.path) $('fPath').value = c.path;
+  if(c.token) $('fToken').value = c.token;
+  if(c.dataUrl){ $('fPull').value = c.dataUrl; showUrl(c.dataUrl); }
+}
+
+function renderSchoolSeg(){
+  $('schoolSeg').innerHTML = D.schools.map(sc =>
+    `<div class="s ${sc.id === curSchoolId ? 'on' : ''}" data-sid="${sc.id}">${esc(sc.name)}</div>`).join('');
+  const badge = $('seasonBadge');
+  const s = S();
+  if(s.seasonal){
+    badge.className = 'season';
+    badge.textContent = seasonLabel();
+  }else{
+    badge.className = 'season none';
+    badge.textContent = '无时令';
+  }
+}
+
+function renderToday(){
+  const ti = todayIndex();
+  const list = S().courses.filter(c => c.day === ti).sort((a,b)=>a.slot-b.slot);
+  const t = new Date();
+  const lab = `${t.getMonth()+1} 月 ${t.getDate()} 日`;
+  let html = `<div class="row1"><div class="lab">今天</div><div class="day">${DAYS[ti]}</div>
+    <div class="cnt">${list.length ? list.length + ' 节课' : '无课'}</div></div>`;
+  if(list.length){
+    html += '<ul>' + list.map(c=>{
+      const s = SL()[c.slot] || {start:'', end:''};
+      return `<li><span class="t">${esc(s.start)}-${esc(s.end)}</span>
+        <span class="n">${esc(c.name)}</span>
+        <span class="r">${esc(c.room)}</span></li>`;
+    }).join('') + '</ul>';
+    html += `<div style="font-size:11px;opacity:.78;margin-top:7px">${lab} · ${esc(seasonLabel())}</div>`;
+  }else{
+    html += `<div class="none">${lab} · ${esc(seasonLabel())} · 今天没有课，好好休息</div>`;
+  }
+  $('todayCard').innerHTML = html;
+}
+
+function renderGrid(){
+  const ti = todayIndex();
+  const g = $('grid');
+  const slots = SL();
+  g.style.gridTemplateColumns = `48px repeat(${D.days.length}, minmax(0, 1fr))`;
+  let h = '<div class="hd-cell corner">节次</div>';
+  D.days.forEach((n,i)=>{ h += `<div class="hd-cell ${i===ti?'cur':''}">${esc(n)}</div>`; });
+  slots.forEach((s,si)=>{
+    h += `<div class="slot"><span class="s1">${esc(s.name)}</span><span class="s2">${esc(s.start)}</span></div>`;
+    for(let di=0; di<D.days.length; di++){
+      const c = findCourse(di, si);
+      if(c){
+        const bg1 = mix(c.color, .84), bg2 = mix(c.color, .93);
+        h += `<div class="cell has" data-d="${di}" data-s="${si}"
+          style="background:linear-gradient(160deg,${bg1},${bg2});box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 2px rgba(20,40,90,.05)">
+          <div class="cn dark">${esc(c.name)}</div>
+          <div class="cr">${esc(c.room)}</div></div>`;
+      }else{
+        h += `<div class="cell" data-d="${di}" data-s="${si}"></div>`;
+      }
+    }
+  });
+  g.innerHTML = h;
+}
+
+/* ==================== 设置 ==================== */
+function renderSettings(){
+  $('fTerm').value = D.term || '';
+  const opts = v => Array.from({length:12}, (_,i)=>
+    `<option value="${i+1}" ${i+1===+v?'selected':''}>${i+1} 月</option>`).join('');
+  $('sumFrom').innerHTML = opts(D.summer.fromMonth);
+  $('sumTo').innerHTML = opts(D.summer.toMonth);
+
+  const s = S();
+  $('seasonNow').textContent = s.seasonal
+    ? `今天是 ${new Date().getMonth()+1} 月 → 按区间判断为「${seasonLabel()}」`
+    : `${s.name} 没有夏冬时令，全年使用同一套作息。`;
+
+  $('ttDesc').textContent = `修改「${s.name}」每节课的上课时间与课间休息。`;
+  const keys = Object.keys(s.timetables);
+  $('ttEditor').innerHTML = keys.map(k => {
+    const tt = s.timetables[k];
+    const rows = tt.slots.map((sl,i)=>`
+      <div class="ttrow">
+        <input data-tt="${k}" data-i="${i}" data-k="name" value="${esc(sl.name)}" placeholder="第${i+1}节">
+        <input data-tt="${k}" data-i="${i}" data-k="start" value="${esc(sl.start)}" placeholder="08:00">
+        <input data-tt="${k}" data-i="${i}" data-k="end" value="${esc(sl.end)}" placeholder="09:40">
+        <input data-tt="${k}" data-i="${i}" data-k="rest" value="${esc(sl.rest)}" placeholder="08:45-08:55">
+        <button class="delbtn" data-dtt="${k}" data-di="${i}">删</button>
+      </div>`).join('');
+    return `<div class="ttblk">
+      <div class="tt"><h3>${esc(tt.label)}</h3>
+        <button class="mini" data-addtt="${k}">+ 加一节</button></div>
+      <div class="ttrow">
+        <div class="hd2">节次</div><div class="hd2">上课</div><div class="hd2">下课</div><div class="hd2">课间</div><div></div>
+      </div>${rows}</div>`;
+  }).join('');
+}
+
+/* ==================== 交互 ==================== */
+let editing = {d:0, s:0};
+let pickedColor = PALETTE[0];
+
+function openSheet(d, s){
+  const c = findCourse(d, s);
+  editing = {d, s};
+  const sl = SL()[s];
+  $('shTitle').textContent = c ? '修改课程' : '添加课程';
+  $('shSub').textContent = `${S().name} · ${D.days[d]} · ${sl.name} ${sl.start}-${sl.end}`;
+  $('inName').value = c ? c.name : '';
+  $('inRoom').value = c ? c.room : '';
+  $('inTeacher').value = c ? c.teacher : '';
+  pickedColor = c ? c.color : PALETTE[(d + s) % PALETTE.length];
+  drawColors();
+  $('btnDel').style.display = c ? 'block' : 'none';
+  $('mask').classList.add('on');
+  setTimeout(()=>$('inName').focus(), 60);
+}
+
+function drawColors(){
+  $('colors').innerHTML = PALETTE.map(col =>
+    `<div class="sw ${col===pickedColor?'on':''}" data-c="${col}" style="background:${col}"></div>`).join('');
+}
+
+document.addEventListener('click', ev => {
+  const sw = ev.target.closest('.sw');
+  if(sw){ pickedColor = sw.dataset.c; drawColors(); return; }
+
+  const sid = ev.target.closest('[data-sid]');
+  if(sid){
+    curSchoolId = sid.dataset.sid;
+    setCfg({schoolId: curSchoolId});
+    renderAll();
+    toast(S().name); return;
+  }
+
+  const tab = ev.target.closest('.tab');
+  if(tab){ switchTab(tab.dataset.tab); return; }
+
+  const cell = ev.target.closest('.cell');
+  if(cell && cell.dataset.d !== undefined){ openSheet(+cell.dataset.d, +cell.dataset.s); return; }
+
+  const addtt = ev.target.closest('[data-addtt]');
+  if(addtt){
+    const k = addtt.dataset.addtt, tt = S().timetables[k];
+    tt.slots.push({name:'第' + (tt.slots.length + 1) + '节', start:'', end:'', rest:''});
+    save(); renderSettings(); renderGrid(); return;
+  }
+
+  const deltt = ev.target.closest('[data-dtt]');
+  if(deltt){
+    const k = deltt.dataset.dtt, i = +deltt.dataset.di, tt = S().timetables[k];
+    if(tt.slots.length <= 1) return;
+    tt.slots.splice(i, 1);
+    S().courses = S().courses.filter(c => c.slot !== i);
+    S().courses.forEach(c => { if(c.slot > i) c.slot -= 1; });
+    save(); renderSettings(); renderGrid(); renderToday(); return;
+  }
+});
+
+$('shClose').onclick = () => $('mask').classList.remove('on');
+$('mask').onclick = e => { if(e.target.id === 'mask') $('mask').classList.remove('on'); };
+
+$('btnSave').onclick = () => {
+  const name = $('inName').value.trim();
+  if(!name){ toast('请填写课程名称'); return; }
+  const data = {
+    day: editing.d, slot: editing.s,
+    name, room: $('inRoom').value.trim(),
+    teacher: $('inTeacher').value.trim(), color: pickedColor
+  };
+  const exist = findCourse(editing.d, editing.s);
+  if(exist) Object.assign(exist, data);
+  else S().courses.push(data);
+  D.updatedAt = nowStr();
+  save(); $('mask').classList.remove('on'); renderAll(); toast('已保存');
+  markDirty();
+};
+
+$('btnDel').onclick = () => {
+  S().courses = S().courses.filter(c => !(c.day === editing.d && c.slot === editing.s));
+  D.updatedAt = nowStr();
+  save(); $('mask').classList.remove('on'); renderAll(); toast('已删除');
+  markDirty();
+};
+
+function switchTab(t){
+  curTab = t;
+  ['view','ocr','sync','set'].forEach(k => { $('pane-' + k).style.display = (k === t ? 'block' : 'none'); });
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.dataset.tab === t));
+  if(t === 'set') renderSettings();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* 设置：学期名 / 时令区间 */
+$('fTerm').oninput = e => { D.term = e.target.value; save(); $('appTitle').textContent = D.term || '我的课表'; };
+$('sumFrom').onchange = e => { D.summer.fromMonth = +e.target.value; save(); renderAll(); };
+$('sumTo').onchange = e => { D.summer.toMonth = +e.target.value; save(); renderAll(); };
+
+/* 设置：作息时间表 */
+$('ttEditor').addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.tt === undefined) return;
+  const tt = S().timetables[el.dataset.tt];
+  if(!tt) return;
+  const i = +el.dataset.i;
+  if(!tt.slots[i]) return;
+  tt.slots[i][el.dataset.k] = el.value;
+  D.updatedAt = nowStr();
+  save(); renderGrid(); renderToday();
+});
+
+$('btnClear').onclick = () => {
+  if(!confirm(`确定清空「${S().name}」的所有课程吗？`)) return;
+  S().courses = [];
+  D.updatedAt = nowStr();
+  save(); renderAll(); toast('已清空');
+};
+
+/* ==================== 发布 ==================== */
+function b64utf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let s = '';
+  bytes.forEach(b => s += String.fromCharCode(b));
+  return btoa(s);
+}
+function ghHeaders(token){
+  return {'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json'};
+}
+function dataUrlOf(owner, repo, path){
+  const r = repo.replace(/\.git$/,'');
+  const host = r.toLowerCase().endsWith('.github.io')
+    ? `https://${r}`
+    : `https://${owner.toLowerCase()}.github.io/${r}`;
+  return `${host}/${path.replace(/^\//,'')}`;
+}
+function showUrl(u){
+  $('urlBox').style.display = 'block';
+  $('urlBox').innerHTML = 'App 里填这个数据地址：<br>' +
+    `<b style="color:#1b2030;word-break:break-all">${esc(u)}</b>`;
+}
+
+$('btnPublish').onclick = async () => {
+  const owner = $('fOwner').value.trim();
+  const repo  = $('fRepo').value.trim();
+  const branch= ($('fBranch').value.trim() || 'main');
+  const path  = ($('fPath').value.trim() || 'data.json');
+  const token = $('fToken').value.trim();
+  const msg = $('pubMsg');
+  if(!owner || !repo || !token){ msg.className='msg err'; msg.textContent='用户名、仓库名、令牌都要填。'; return; }
+
+  setCfg({owner, repo, branch, path, token});
+  $('btnPublish').disabled = true;
+  msg.className = 'msg info'; msg.textContent = '正在连接 GitHub…';
+
+  try{
+    D.updatedAt = nowStr();
+    save();
+    const content = JSON.stringify(D, null, 2);
+    const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeURI(path)}`;
+    let sha = null;
+    const r1 = await fetch(`${api}?ref=${branch}`, {headers: ghHeaders(token)});
+    if(r1.ok){ const j = await r1.json(); sha = j.sha; }
+    else if(r1.status !== 404){
+      const j = await r1.json().catch(()=>({}));
+      throw new Error((j && j.message) || ('读取失败 HTTP ' + r1.status));
+    }
+    const body = {message: `更新课表 ${nowStr()}`, content: b64utf8(content), branch};
+    if(sha) body.sha = sha;
+    const r2 = await fetch(api, {method:'PUT', headers: ghHeaders(token), body: JSON.stringify(body)});
+    const j2 = await r2.json().catch(()=>({}));
+    if(!r2.ok) throw new Error((j2 && j2.message) || ('提交失败 HTTP ' + r2.status));
+
+    const u = dataUrlOf(owner, repo, path);
+    setCfg({dataUrl: u});
+    msg.className = 'msg ok';
+    msg.innerHTML = '✅ 已发布到网站。GitHub Pages 一般 1 分钟内生效。<br>把下面的地址填进 App 即可。';
+    showUrl(u);
+    $('statusDot').classList.add('off');
+  }catch(err){
+    msg.className = 'msg err';
+    msg.textContent = '❌ ' + err.message;
+  }finally{
+    $('btnPublish').disabled = false;
+  }
+};
+
+$('btnPull').onclick = async () => {
+  const url = $('fPull').value.trim();
+  const msg = $('pullMsg');
+  if(!url){ msg.className='msg err'; msg.textContent='请填写数据地址。'; return; }
+  msg.className = 'msg info'; msg.textContent = '正在读取…';
+  try{
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now());
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    D = normalize(j);
+    save(); renderAll(); setCfg({dataUrl: url});
+    $('statusDot').classList.remove('off');
+    msg.className = 'msg ok';
+    msg.textContent = `✅ 已导入：${D.schools.length} 所学校，更新于 ${D.updatedAt || '未知'}`;
+    toast('导入成功');
+  }catch(err){
+    msg.className = 'msg err';
+    msg.textContent = '❌ 读取失败：' + err.message;
+  }
+};
+
+$('btnDownload').onclick = () => {
+  const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'data.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+};
+$('btnCopyJson').onclick = async () => {
+  try{ await navigator.clipboard.writeText(JSON.stringify(D, null, 2)); toast('已复制到剪贴板'); }
+  catch(e){ toast('复制失败，请用下载文件'); }
+};
+
+/* ==================== 提示 ==================== */
+function markDirty(){ $('statusDot').classList.add('off'); }
+let toastTimer = null;
+function toast(t){
+  const el = $('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('on'), 1800);
+}
+
+/* ==================== 照片识别导课 ==================== */
+const DAY_CHAR = {'一':0,'二':1,'三':2,'四':3,'五':4,'六':5,'日':6,'天':6};
+const CN_NUM = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+let ocrFile = null, ocrItems = [];
+
+function cnNum(s){
+  s = String(s).trim();
+  if(/^\d+$/.test(s)) return +s;
+  if(s === '十') return 10;
+  if(s[0] === '十') return 10 + (CN_NUM[s[1]] || 0);
+  if(s.length === 2 && s[1] === '十') return (CN_NUM[s[0]] || 1) * 10;
+  return CN_NUM[s] || NaN;
+}
+function bbox(w){
+  const b = w.bbox || {};
+  if(b.x0 !== undefined) return {x0:+b.x0, y0:+b.y0, x1:+b.x1, y1:+b.y1};
+  return {x0:+(b.left||0), y0:+(b.top||0), x1:+((b.left||0)+(b.width||0)), y1:+((b.top||0)+(b.height||0))};
+}
+
+/* 从识别出的“词 + 坐标”还原课程：用表头定列、用行间距切行，再把词投进格子 */
+function parseOcrWords(rawWords){
+  const ws = [];
+  rawWords.forEach(w=>{
+    const t = String(w.text || '').replace(/\s+/g,'');
+    if(!t) return;
+    if(w.confidence !== undefined && w.confidence < 20) return;
+    const b = bbox(w);
+    if(!(b.x1 > b.x0) || !(b.y1 > b.y0)) return;
+    ws.push({t, x0:b.x0, y0:b.y0, x1:b.x1, y1:b.y1, cx:(b.x0+b.x1)/2, cy:(b.y0+b.y1)/2});
+  });
+  if(ws.length < 6) return [];
+
+  const med = arr => {
+    const a = arr.slice().sort((x,y)=>x-y);
+    return a[Math.floor(a.length/2)] || 1;
+  };
+
+  /* 1. 表头：星期X / 周X / 单字 一…日（OCR 常把“星期一”拆成“星期”+“一”） */
+  const dayTok = [];
+  ws.forEach(w=>{
+    const m = w.t.match(/^(?:星期|周|礼拜)([一二三四五六日天])$/);
+    if(m){ dayTok.push({d:DAY_CHAR[m[1]], cx:w.cx, y1:w.y1, cy:w.cy}); return; }
+    if(/^[一二三四五六日天]$/.test(w.t)){
+      const left = ws.find(v => v !== w && v.t === '星期' && Math.abs(v.cy - w.cy) < 14 && w.x0 - v.x1 < 46 && w.x0 >= v.x1 - 6);
+      dayTok.push({d:DAY_CHAR[w.t], cx: left ? (w.cx + left.cx)/2 : w.cx,
+        y1: Math.max(w.y1, left ? left.y1 : w.y1), cy: (w.cy + (left?left.cy:w.cy))/2});
+    }
+  });
+  let hdr = [];
+  if(dayTok.length >= 3){
+    const minCy = Math.min.apply(null, dayTok.map(t=>t.cy));
+    const line = dayTok.filter(t=>Math.abs(t.cy - minCy) < 45);
+    const seen = {};
+    line.forEach(t=>{ if(!seen[t.d]){ seen[t.d] = t; hdr.push(t); } });
+  }
+  const headerY = hdr.length ? Math.max.apply(null, hdr.map(t=>t.y1)) : -1;
+  const centers = hdr.length >= 3 ? hdr.map(t=>t.cx).sort((a,b)=>a-b) : null;
+
+  /* 2. 正文：去掉表头那一行 */
+  const body = ws.filter(w=>{
+    if(hdr.some(t=>Math.abs(t.cx - w.cx) < 2 && Math.abs(t.cy - w.cy) < 3)) return false;
+    if(headerY >= 0 && w.cy < headerY + 4) return false;
+    if(/^(?:第?[一二三四五六七八九十\d]+节|\d{1,2}:\d{2}(?:[-–~]\d{1,2}:\d{2})?)$/.test(w.t)) return false;
+    return true;
+  });
+  if(body.length < 4) return [];
+
+  /* 3. 切行 */
+  const medH = med(body.map(w=>w.y1-w.y0));
+  let gap = Math.max(9, medH * 0.72);
+  let rows = [];
+  for(let k=0; k<4; k++){
+    rows = [];
+    let cur = null;
+    body.slice().sort((a,b)=>a.y0-b.y0).forEach(w=>{
+      if(cur && w.y0 - cur.maxEnd <= gap){ cur.items.push(w); cur.maxEnd = Math.max(cur.maxEnd, w.y1); }
+      else { cur = {items:[w], maxEnd:w.y1}; rows.push(cur); }
+    });
+    if(rows.length <= 14) break;
+    gap *= 1.4;
+  }
+  if(rows.length > 14) return [];
+
+  /* 4. 列位置：有表头用表头，没有就按正文横向范围等分 */
+  let cols = centers;
+  if(!cols){
+    const xs = body.map(w=>w.cx);
+    const n = D.days.length || 7;
+    const lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+    cols = Array.from({length:n}, (_,i)=> lo + (hi - lo) * i / (n - 1));
+  }
+  const pitch = cols.length > 1 ? (cols[cols.length-1] - cols[0]) / (cols.length - 1) : 1;
+  const SLN = SL().length || 5;
+
+  /* 5. 投格子 + 拼文字 */
+  const ROOM_RE = /(教学?楼|实验室|实验楼|基地|中心|[教楼室馆场院]\s?[-A-Za-z]?\d|[A-Z]\d{2,4}|\d{2,3}教|教\s?\d)/;
+  const items = [];
+  rows.forEach((row, ri)=>{
+    const cellWords = {};
+    row.items.forEach(w=>{
+      const ci = cols.findIndex(c => Math.abs(c - w.cx) < pitch * 0.55);
+      if(ci < 0) return;
+      (cellWords[ci] = cellWords[ci] || []).push(w);
+    });
+    Object.keys(cellWords).forEach(ci=>{
+      const list = cellWords[ci].slice().sort((x,y)=> (x.y0 - y.y0) || (x.x0 - y.x0));
+      const lines = [];
+      let cur = null;
+      list.forEach(w=>{
+        if(!cur){ cur = {y0:w.y0, y1:w.y1, ws:[w]}; lines.push(cur); return; }
+        const ov = Math.min(cur.y1, w.y1) - Math.max(cur.y0, w.y0);
+        const minH = Math.min(cur.y1 - cur.y0, w.y1 - w.y0) || 1;
+        if(ov > minH * 0.35){
+          cur.ws.push(w); cur.y0 = Math.min(cur.y0, w.y0); cur.y1 = Math.max(cur.y1, w.y1);
+        }else{
+          cur = {y0:w.y0, y1:w.y1, ws:[w]}; lines.push(cur);
+        }
+      });
+
+      const texts = [];
+      lines.forEach(l=>{
+        const pre = l.ws.slice().sort((x,y)=>x.x0-y.x0).map(w=>w.t).join('');
+        const t = pre.replace(/^[·\-–—|、,，.]+/, '').replace(/[·\-–—|、,，.]+$/, '').trim();
+        if(!t) return;
+        if(t.length <= 1) return;                       // 单字多半是噪声
+        if(/节$/.test(t) && t.length <= 5) return;       // 节次标签
+        if(/^[0-9]{1,2}:[0-9]{2}/.test(t)) return;       // 时间
+        texts.push(t);
+      });
+      // 截图里“31 教 A305”常被切碎，把孤立的数字并回下面的地点行
+      for(let i=0; i<texts.length-1; i++){
+        if(/^[0-9]{1,3}$/.test(texts[i]) && /^(教|楼|室|馆|场|中心|实验|[A-Ea-e])/.test(texts[i+1])){
+          texts[i+1] = texts[i] + texts[i+1];
+          texts.splice(i,1); i--;
+        }
+      }
+      const keep = texts.filter(t=> !/^[0-9]+$/.test(t));
+      if(!keep.length) return;
+      texts.length = 0;
+      keep.forEach(t=>texts.push(t));
+
+      let room = '';
+      const nameParts = [];
+      texts.forEach(t=>{
+        if(!room && ROOM_RE.test(t)) room = t;
+        else nameParts.push(t);
+      });
+      let name = nameParts.join(' ') || texts[0];
+      name = name.replace(/[（(][^）)]*[）)]/g, '').replace(/ /g, '').trim();
+      if(!name || name.length < 2) return;
+      if(!/[一-龥]/.test(name)) return;
+      if(name.length > 20) name = name.substr(0, 20);
+
+      items.push({day:+ci, slot: rows.length > SLN ? Math.min(SLN-1, Math.floor(ri * SLN / rows.length)) : Math.min(ri, SLN-1),
+        name, room});
+    });
+  });
+  return dedupeItems(items);
+}
+
+/* 文字兜底：直接按行解析（含 周X、第N节 关键字） */
+function parseOcrText(text){
+  const items = [];
+  String(text || '').split(/\n+/).forEach(line=>{
+    const t = line.trim();
+    if(t.length < 2) return;
+    const dm = t.match(/(?:星期|周|礼拜)([一二三四五六日天])/);
+    const sm = t.match(/第?([一二三四五六七八九十]+|\d+)(?:[~\-–—至]([一二三四五六七八九十]+|\d+))?节/);
+    if(!dm || !sm) return;
+    const d = DAY_CHAR[dm[1]];
+    const n = cnNum(sm[1]);
+    if(d === undefined || !(n >= 1)) return;
+    let body = t.replace(/(?:星期|周|礼拜)[一二三四五六日天]/,'')
+                .replace(/第?([一二三四五六七八九十]+|\d+)(?:[~\-–—至]([一二三四五六七八九十]+|\d+))?节/,'')
+                .replace(/\d{1,2}:\d{2}([~\-–—至]\d{1,2}:\d{2})?/g,'')
+                .trim();
+    if(body.length < 2) return;
+    const ROOM_RE = /(?:[\u4e00-\u9fa5]{0,3}(?:教|楼|室|馆|场|中心|实验室))\s?[\-\w]*[A-Z]?\d+[\w\-]*/i;
+    const rm = body.match(ROOM_RE);
+    const room = rm ? rm[0].trim() : '';
+    const name = body.replace(room,'').replace(/[（(].*?[)）]/g,'').trim();
+    if(!name) return;
+    items.push({day:d, slot: Math.min(Math.max(0, Math.floor((n-1)/1)), 13), name: name.slice(0,20), room});
+  });
+  return dedupeItems(items);
+}
+
+function dedupeItems(items){
+  const seen = {};
+  return items.filter(it=>{
+    const k = it.day + '|' + it.slot + '|' + it.name;
+    if(seen[k]) return false;
+    seen[k] = 1; return true;
+  });
+}
+
+/* 装载识别引擎（只在第一次用的时候下载） */
+function ensureTess(){
+  if(window.Tesseract) return Promise.resolve();
+  return new Promise((res, rej)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = res;
+    s.onerror = ()=> rej(new Error('识别引擎加载失败，请检查网络后重试'));
+    document.head.appendChild(s);
+  });
+}
+
+function ocrSetMsg(txt, cls){
+  const el = $('ocrMsg');
+  el.className = 'msg ' + (cls || 'info');
+  el.innerHTML = txt;
+}
+function ocrProgress(p){
+  const bar = $('ocrBar');
+  bar.style.display = 'block';
+  bar.firstElementChild.style.width = Math.round(p * 100) + '%';
+}
+
+/* 大图先缩到 1600px 再识别，手机上快很多 */
+function shrinkImage(file, maxW){
+  return new Promise(res=>{
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      try{
+        const w = img.naturalWidth, h = img.naturalHeight;
+        if(w <= maxW){ URL.revokeObjectURL(url); res(file); return; }
+        const c = document.createElement('canvas');
+        c.width = maxW; c.height = Math.round(h * maxW / w);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(blob=>{ URL.revokeObjectURL(url); res(blob || file); }, 'image/png');
+      }catch(e){ URL.revokeObjectURL(url); res(file); }
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); res(file); };
+    img.src = url;
+  });
+}
+
+async function doOcr(){
+  if(!ocrFile) return;
+  const btn = $('btnOcr');
+  btn.disabled = true;
+  $('ocrResult').style.display = 'none';
+  ocrSetMsg('正在准备识别引擎…');
+  ocrProgress(.02);
+  try{
+    await ensureTess();
+    ocrSetMsg('正在下载中文识别包（首次约 20MB）…');
+    const worker = await Tesseract.createWorker('chi_sim', 1, {
+      logger: m => {
+        if(m.status === 'loading language traineddata'){
+          ocrSetMsg('正在下载中文识别包（首次约 20MB）… ' + (m.progress ? Math.round(m.progress*100) + '%' : ''));
+          ocrProgress(.05 + (m.progress||0) * .35);
+        }else if(m.status === 'initializing api'){
+          ocrSetMsg('正在初始化识别…'); ocrProgress(.45);
+        }else if(m.status === 'recognizing text'){
+          ocrSetMsg('正在识别文字… ' + Math.round((m.progress||0)*100) + '%');
+          ocrProgress(.5 + (m.progress||0) * .48);
+        }
+      }
+    });
+    ocrSetMsg('正在处理图片…'); ocrProgress(.48);
+    const img = await shrinkImage(ocrFile, 1600);
+    const r = await worker.recognize(img);
+    try{ await worker.terminate(); }catch(e){}
+    const data = r.data || {};
+    ocrProgress(.99);
+
+    let items = [];
+    if(Array.isArray(data.words) && data.words.length){
+      try{ items = parseOcrWords(data.words); }catch(e){ items = []; }
+    }
+    if(!items.length && data.text) items = parseOcrText(data.text);
+    if(!items.length && Array.isArray(data.lines)){
+      items = parseOcrText(data.lines.map(l=>l.text).join('\n'));
+    }
+    ocrProgress(1);
+    if(!items.length){
+      ocrSetMsg('没认出课程。可能是图片太模糊、角度太斜，或课表不是“周一到周日 + 节次”的表格。换一张清晰的截图再试。', 'err');
+      $('ocrBar').style.display = 'none';
+      return;
+    }
+    ocrItems = items.map(it=>({...it, on:true,
+      slot: Math.min(it.slot, (SL().length || 5) - 1)}));
+    $('ocrSchoolName').textContent = S().name;
+    renderOcrList();
+    $('ocrResult').style.display = 'block';
+    ocrSetMsg(`识别完成：找到 ${ocrItems.length} 门课。请核对下面的课程名，再点导入。`, 'ok');
+    $('ocrBar').style.display = 'none';
+    $('ocrResult').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(err){
+    ocrSetMsg('❌ 识别失败：' + (err && err.message || err), 'err');
+    $('ocrBar').style.display = 'none';
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function renderOcrList(){
+  const slots = SL();
+  const dayOpts = d => D.days.map((n,i)=>
+    `<option value="${i}" ${i===d?'selected':''}>${esc(n)}</option>`).join('');
+  const slotOpts = s => slots.map((sl,i)=>
+    `<option value="${i}" ${i===s?'selected':''}>${esc(sl.name)}</option>`).join('');
+  $('ocrCount').textContent = `共 ${ocrItems.length} 条`;
+  $('ocrList').innerHTML = ocrItems.map((it,i)=>`
+    <div class="orc" data-i="${i}">
+      <input class="ck" type="checkbox" data-k="on" ${it.on?'checked':''}>
+      <select data-k="day">${dayOpts(it.day)}</select>
+      <select data-k="slot">${slotOpts(it.slot)}</select>
+      <button class="x" data-del="${i}">删</button>
+      <input class="n nm" data-k="name" value="${esc(it.name)}" placeholder="课程名">
+      <input class="r" data-k="room" value="${esc(it.room)}" placeholder="上课地点（可空）">
+    </div>`).join('');
+}
+
+/* 事件绑定 */
+$('dropBox').onclick = () => $('fPhoto').click();
+$('fPhoto').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  ocrFile = f;
+  $('prevImg').src = URL.createObjectURL(f);
+  $('photoPrev').style.display = 'block';
+  $('btnOcr').disabled = false;
+  $('dropBox').querySelector('.drop-t').textContent = f.name.length > 22 ? f.name.slice(0,20)+'…' : f.name;
+  $('ocrResult').style.display = 'none';
+  ocrSetMsg('图片已选好，点下面的「开始识别」。');
+};
+$('btnOcr').onclick = doOcr;
+$('btnOcrAgain').onclick = () => { $('fPhoto').click(); };
+
+$('ocrList').addEventListener('input', e => {
+  const row = e.target.closest('.orc'); if(!row) return;
+  const i = +row.dataset.i, k = e.target.dataset.k;
+  if(!ocrItems[i]) return;
+  if(k === 'on') ocrItems[i].on = e.target.checked;
+  else ocrItems[i][k] = e.target.value;
+});
+$('ocrList').addEventListener('change', e => {
+  const row = e.target.closest('.orc'); if(!row) return;
+  const i = +row.dataset.i, k = e.target.dataset.k;
+  if(!ocrItems[i]) return;
+  if(k === 'on') ocrItems[i].on = e.target.checked;
+  else if(k === 'day') ocrItems[i].day = +e.target.value;
+  else if(k === 'slot') ocrItems[i].slot = +e.target.value;
+});
+$('ocrList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]');
+  if(!b) return;
+  ocrItems.splice(+b.dataset.del, 1);
+  if(!ocrItems.length){ $('ocrResult').style.display='none'; ocrSetMsg('已全部删除，重新选图识别吧。'); return; }
+  renderOcrList();
+});
+
+$('btnOcrImport').onclick = () => {
+  const keep = ocrItems.filter(it => it.on && it.name.trim());
+  if(!keep.length){ toast('没有勾选任何课程'); return; }
+  const sc = S();
+  keep.forEach((it,i)=>{
+    const c = {
+      day: it.day, slot: it.slot,
+      name: it.name.trim(), room: it.room.trim(),
+      teacher: '', color: PALETTE[(it.day + it.slot) % PALETTE.length]
+    };
+    const exist = sc.courses.find(x=>x.day===c.day && x.slot===c.slot);
+    if(exist) Object.assign(exist, c);   // 同一天同一节：用识别结果覆盖
+    else sc.courses.push(c);
+  });
+  D.updatedAt = nowStr();
+  save(); renderAll(); markDirty();
+  toast(`已导入 ${keep.length} 门课，记得点「发布」`);
+  $('ocrResult').style.display = 'none';
+  ocrSetMsg(`已导入 ${keep.length} 门课到「${sc.name}」。别忘了去「发布」页签同步到网站。`, 'ok');
+  switchTab('view');
+};
+
+/* ==================== 启动 ==================== */
+(function init(){
+  curSchoolId = cfg().schoolId || D.defaultSchool || D.schools[0].id;
+  renderAll();
+
+  if(typeof fetch === 'undefined') return;
+  const c = cfg();
+  const hasCourses = D.schools.some(s => s.courses.length > 0);
+  if(!hasCourses && !c.dataUrl){
+    fetch('data.json?_t=' + Date.now()).then(r=>r.ok?r.json():null).then(j=>{
+      if(!j) return;
+      D = normalize(j); save(); renderAll();
+    }).catch(()=>{});
+  }else if(c.dataUrl){
+    $('statusDot').classList.remove('off');
+  }
+})();
+</script>
+</body>
+</html>
