@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-05 17:00",
+  "updatedAt": "2026-12-05 18:12",
   "termStart": "2026-09-07",
   "weeksTotal": 18,
   "days": [
@@ -99,253 +99,253 @@
           "day": 0,
           "slot": 1,
           "name": "有机化学1",
-          "teacher": "彭志远",
-          "weeks": "1-14",
           "room": "新60119",
-          "color": "#2f6df6"
+          "teacher": "彭志远",
+          "color": "#2f6df6",
+          "weeks": "1-14"
         },
         {
           "day": 0,
           "slot": 2,
           "name": "分析化学B",
-          "teacher": "李辉",
-          "weeks": "1-12",
           "room": "新60316",
-          "color": "#7c5cf5"
+          "teacher": "李辉",
+          "color": "#7c5cf5",
+          "weeks": "1-12"
         },
         {
           "day": 0,
           "slot": 3,
           "name": "毛泽东思想和中国特色社会主义理论体系概论",
-          "teacher": "张丕术",
-          "weeks": "1-17",
           "room": "新60121",
-          "color": "#e0567a"
+          "teacher": "张丕术",
+          "color": "#e0567a",
+          "weeks": "1-17"
         },
         {
           "day": 0,
           "slot": 4,
           "name": "写作与沟通",
-          "teacher": "李兰",
-          "weeks": "1-16",
           "room": "新60316",
-          "color": "#12a678"
+          "teacher": "李兰",
+          "color": "#12a678",
+          "weeks": "1-16"
         },
         {
           "day": 1,
           "slot": 0,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 1,
           "slot": 1,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 1,
           "slot": 2,
           "name": "基础化学实验3",
-          "teacher": "张芬妮、刘立秋",
-          "weeks": "3-12",
           "room": "基础化学实验室3",
-          "color": "#0e9fbb"
+          "teacher": "张芬妮、刘立秋",
+          "color": "#0e9fbb",
+          "weeks": "3-12"
         },
         {
           "day": 1,
           "slot": 3,
           "name": "基础化学实验3",
-          "teacher": "张芬妮、刘立秋",
-          "weeks": "3-12",
           "room": "基础化学实验室3",
-          "color": "#0e9fbb"
+          "teacher": "张芬妮、刘立秋",
+          "color": "#0e9fbb",
+          "weeks": "3-12"
         },
         {
           "day": 1,
           "slot": 4,
           "name": "分析化学B",
-          "teacher": "李辉",
-          "weeks": "1-12",
           "room": "新60416",
-          "color": "#7c5cf5"
+          "teacher": "李辉",
+          "color": "#7c5cf5",
+          "weeks": "1-12"
         },
         {
           "day": 2,
           "slot": 0,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 2,
           "slot": 1,
           "name": "有机化学1",
-          "teacher": "彭志远",
-          "weeks": "1-14",
           "room": "新60321",
-          "color": "#2f6df6"
+          "teacher": "彭志远",
+          "color": "#2f6df6",
+          "weeks": "1-14"
         },
         {
           "day": 2,
           "slot": 2,
           "name": "劳动教育",
-          "teacher": "吴道宏",
-          "weeks": "2-5",
           "room": "新60214",
-          "color": "#b08327"
+          "teacher": "吴道宏",
+          "color": "#b08327",
+          "weeks": "2-5"
         },
         {
           "day": 2,
           "slot": 3,
           "name": "大学物理B2",
-          "teacher": "王立无",
-          "weeks": "1-16",
           "room": "新60121",
-          "color": "#5b6b8c"
+          "teacher": "王立无",
+          "color": "#5b6b8c",
+          "weeks": "1-16"
         },
         {
           "day": 2,
           "slot": 4,
           "name": "创业基础",
-          "teacher": "于正东",
-          "weeks": "3-10",
           "room": "新60320",
-          "color": "#2fa36b"
+          "teacher": "于正东",
+          "color": "#2fa36b",
+          "weeks": "3-10"
         },
         {
           "day": 3,
           "slot": 0,
           "name": "大学英语3（荆丹）",
-          "teacher": "荆丹",
-          "weeks": "1-8",
           "room": "新60212（25化工学院中级6班）",
-          "color": "#3f7be0"
+          "teacher": "荆丹",
+          "color": "#3f7be0",
+          "weeks": "1-8"
         },
         {
           "day": 3,
           "slot": 0,
           "name": "大学英语3（刘彩霞）",
-          "teacher": "刘彩霞",
-          "weeks": "9-16",
           "room": "新60212（25化工学院中级6班）",
-          "color": "#3f7be0"
+          "teacher": "刘彩霞",
+          "color": "#3f7be0",
+          "weeks": "9-16"
         },
         {
           "day": 3,
           "slot": 1,
           "name": "大学体育3",
-          "teacher": "体教11",
-          "weeks": "1-16",
           "room": "新-操场（保健气功 I）",
-          "color": "#16a34a"
+          "teacher": "体教11",
+          "color": "#16a34a",
+          "weeks": "1-16"
         },
         {
           "day": 3,
           "slot": 2,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 3,
           "slot": 3,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 4,
           "slot": 0,
           "name": "基础化学实验3",
-          "teacher": "张芬妮、刘立秋",
-          "weeks": "3-12",
           "room": "基础化学实验室3",
-          "color": "#0e9fbb"
+          "teacher": "张芬妮、刘立秋",
+          "color": "#0e9fbb",
+          "weeks": "3-12"
         },
         {
           "day": 4,
           "slot": 1,
           "name": "基础化学实验3",
-          "teacher": "张芬妮、刘立秋",
-          "weeks": "3-12",
           "room": "基础化学实验室3",
-          "color": "#0e9fbb"
+          "teacher": "张芬妮、刘立秋",
+          "color": "#0e9fbb",
+          "weeks": "3-12"
         },
         {
           "day": 4,
           "slot": 2,
           "name": "大学物理B2实验",
-          "teacher": "肖立娟、廖立新、全秀娥",
-          "weeks": "1-8",
           "room": "基础物理实验室（一）",
-          "color": "#5b6b8c"
+          "teacher": "肖立娟、廖立新、全秀娥",
+          "color": "#5b6b8c",
+          "weeks": "1-8"
         },
         {
           "day": 4,
           "slot": 2,
           "name": "形势与政策",
-          "teacher": "刘爱之",
-          "weeks": "9-11",
           "room": "新60316",
-          "color": "#d94f4f"
+          "teacher": "刘爱之",
+          "color": "#d94f4f",
+          "weeks": "9-11"
         },
         {
           "day": 5,
           "slot": 0,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 5,
           "slot": 1,
           "name": "基础化学实验2",
-          "teacher": "龚梦婷、蒋剑波",
-          "weeks": "8-11",
           "room": "基础化学实验室2",
-          "color": "#f0852e"
+          "teacher": "龚梦婷、蒋剑波",
+          "color": "#f0852e",
+          "weeks": "8-11"
         },
         {
           "day": 6,
           "slot": 0,
           "name": "（网络尔雅）大脑的奥秘：神经科学导论",
-          "teacher": "网络尔雅",
-          "weeks": "3-10",
           "room": "网络尔雅",
-          "color": "#8b7fd4"
+          "teacher": "网络尔雅",
+          "color": "#8b7fd4",
+          "weeks": "3-10"
         },
         {
           "day": 6,
           "slot": 3,
           "name": "（网络尔雅）艺术哲学：美是如何诞生的",
-          "teacher": "网络尔雅",
-          "weeks": "3-10",
           "room": "网络尔雅",
-          "color": "#8b7fd4"
+          "teacher": "网络尔雅",
+          "color": "#8b7fd4",
+          "weeks": "3-10"
         },
         {
           "day": 6,
           "slot": 4,
           "name": "毛泽东思想和中国特色社会主义理论体系概论",
-          "teacher": "张丕术",
-          "weeks": "14-16",
           "room": "新60121",
-          "color": "#e0567a"
+          "teacher": "张丕术",
+          "color": "#e0567a",
+          "weeks": "14-16"
         }
       ],
       "overrides": []
@@ -391,27 +391,63 @@
           ]
         }
       },
-      "courses": [
+      "courses": [],
+      "overrides": [
         {
-          "day": 1,
+          "week": 14,
+          "day": 0,
           "slot": 0,
-          "name": "化工原理",
-          "room": "B301",
-          "teacher": "周老师",
-          "color": "#f0852e",
-          "weeks": ""
+          "name": "农业工程",
+          "room": "1204",
+          "teacher": "",
+          "color": "#2f6df6"
         },
         {
+          "week": 14,
+          "day": 1,
+          "slot": 0,
+          "name": "专业英语",
+          "room": "",
+          "teacher": "",
+          "color": "#7c5cf5"
+        },
+        {
+          "week": 14,
+          "day": 1,
+          "slot": 2,
+          "name": "习概",
+          "room": "",
+          "teacher": "",
+          "color": "#e0567a"
+        },
+        {
+          "week": 14,
           "day": 3,
           "slot": 2,
-          "name": "物理化学",
-          "room": "A204",
-          "teacher": "何老师",
-          "color": "#0e9fbb",
-          "weeks": ""
+          "name": "农业遥感",
+          "room": "",
+          "teacher": "",
+          "color": "#b08327"
+        },
+        {
+          "week": 14,
+          "day": 4,
+          "slot": 0,
+          "name": "神经网络",
+          "room": "数字园林实验室",
+          "teacher": "",
+          "color": "#12a678"
+        },
+        {
+          "week": 14,
+          "day": 4,
+          "slot": 1,
+          "name": "神经网络",
+          "room": "数字园林实验室",
+          "teacher": "",
+          "color": "#0e9fbb"
         }
-      ],
-      "overrides": []
+      ]
     }
   ]
 }
