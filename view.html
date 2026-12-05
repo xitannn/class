@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#eef2f9">
+<title>我的课表</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#eef2f9;color:#1c2434;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding:20px 14px calc(24px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+.wrap{max-width:520px;margin:0 auto}
+/* 顶部 */
+.head{display:flex;align-items:flex-start;gap:10px}
+.htxt{flex:1;min-width:0}
+h1{margin:0;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{margin-top:5px;font-size:12.5px;color:#7c879d;display:flex;align-items:center;gap:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:5px;height:5px;border-radius:50%;background:#b9c2d3;flex:none}
+.tools{display:flex;gap:6px;flex:none}
+.icobtn{width:32px;height:32px;border:none;border-radius:10px;background:#fff;color:#4a556e;
+  font-size:15px;cursor:pointer;box-shadow:0 1px 4px rgba(23,44,95,.08);
+  display:flex;align-items:center;justify-content:center;font-family:inherit}
+.icobtn:active{background:#eef3ff}
+.icobtn.spin{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* 学校切换 */
+.schools{display:flex;gap:4px;background:#e3e9f4;border-radius:13px;padding:4px;margin-top:14px}
+.schools button{flex:1;min-width:0;border:none;background:transparent;border-radius:10px;
+  padding:10px 6px;font-size:13.5px;font-weight:600;color:#77839b;cursor:pointer;font-family:inherit;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s}
+.schools button.on{background:#fff;color:#2f6df6;box-shadow:0 1px 4px rgba(23,44,95,.1)}
+/* 周条 */
+.weekbar{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.weekbar .arrow{width:36px;height:36px;flex:none;border:none;border-radius:11px;background:#fff;
+  color:#4a556e;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(23,44,95,.08);
+  font-family:inherit;padding:0}
+.weekbar .arrow:active{background:#eef3ff}
+.weekbar .arrow:disabled{opacity:.3}
+.weekbar .mid{flex:1;min-width:0;text-align:center;background:#fff;border-radius:11px;padding:6px 8px;
+  box-shadow:0 1px 4px rgba(23,44,95,.08)}
+.weekbar .mid b{display:block;font-size:13.5px;font-weight:700;color:#2f3a52}
+.weekbar .mid b.away{color:#2f6df6}
+.weekbar .mid small{display:block;font-size:10.5px;color:#9aa4b8;margin-top:1px;letter-spacing:.2px}
+.weekbar .now{flex:none;border:none;border-radius:11px;background:#e9f1ff;color:#2f6df6;
+  font-size:12px;font-weight:700;padding:10px 11px;font-family:inherit;cursor:pointer}
+.weekbar .now.off{background:#eef1f7;color:#a8b1c4}
+/* 今日卡 */
+.today{margin-top:12px;border-radius:16px;padding:15px 16px;color:#fff;
+  background:linear-gradient(135deg,#5b8bff 0%,#3f6ff0 55%,#2f5ede 100%);
+  box-shadow:0 6px 18px rgba(47,94,222,.22)}
+.today .r1{display:flex;align-items:baseline;gap:8px}
+.today .lab{font-size:12.5px;opacity:.85;font-weight:600}
+.today .dy{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.today .cnt{margin-left:auto;font-size:11.5px;background:rgba(255,255,255,.2);
+  padding:4px 9px;border-radius:20px;font-weight:600}
+.today .empty{margin-top:9px;font-size:12.5px;opacity:.9}
+.today .cls{display:flex;align-items:center;gap:9px;padding:8px 0 0;cursor:pointer}
+.today .tm{font-size:11px;opacity:.85;width:74px;flex:none;font-variant-numeric:tabular-nums}
+.today .nm{font-size:13.5px;font-weight:700;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.today .rm{margin-left:auto;font-size:11px;opacity:.8;flex:none;max-width:80px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.today .foot{margin-top:11px;font-size:10.5px;opacity:.78;padding-top:9px;
+  border-top:1px solid rgba(255,255,255,.16)}
+/* 网格 */
+.card{margin-top:12px;background:#fff;border-radius:16px;padding:8px 7px 11px;
+  box-shadow:0 2px 10px rgba(23,44,95,.06)}
+.grid{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr));gap:3px}
+.gh{font-size:10.5px;color:#78829a;text-align:center;padding:2px 0 5px;font-weight:600}
+.gh.corner{color:#a8b1c4;font-weight:500}
+.gh.td{color:#2f6df6}
+.sl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0}
+.sl b{font-size:10px;color:#5b6680;font-weight:700}
+.sl i{font-size:9px;color:#9aa4b8;font-style:normal;margin-top:1px;font-variant-numeric:tabular-nums}
+.cell{min-height:56px;border-radius:8px;background:#f7f9fd;padding:4px 2px;
+  display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.cell.has{cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.cell .cn{font-size:9.5px;font-weight:700;line-height:1.22;color:#27303f;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.cell .cr{font-size:8px;line-height:1.15;margin-top:auto;color:#6a7488;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.off{background:#f4f5f8;opacity:.62}
+.cell.off .cn{color:#8b95ab}
+.cell.off .cr{color:#a8b0c2}
+/* 提示 / 状态 */
+.hint{margin:11px 2px 0;font-size:11.5px;color:#98a2b6;text-align:center;line-height:1.5}
+.banner{margin:10px 0 0;background:#fff5e8;border:1px solid #ffe2bd;color:#9a6a1e;
+  font-size:11.5px;padding:9px 11px;border-radius:11px;line-height:1.45;display:none}
+.banner.show{display:block}
+.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,#e8edf6 25%,#f2f5fa 50%,#e8edf6 75%);
+  background-size:200% 100%;animation:sk 1.1s infinite;margin-top:12px}
+@keyframes sk{to{background-position:-200% 0}}
+/* 详情 */
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.42);display:none;z-index:20;
+  align-items:flex-end;justify-content:center}
+.mask.show{display:flex}
+.sheet{width:100%;max-width:520px;background:#fff;border-radius:20px 20px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}}
+.sheet h3{margin:0 0 2px;font-size:17px;font-weight:800}
+.sheet .tagline{font-size:11.5px;color:#8b95ab;margin-bottom:12px}
+.kv{display:flex;gap:10px;padding:9px 0;border-top:1px solid #f0f3f9;font-size:13px}
+.kv span{color:#8b95ab;width:52px;flex:none;font-size:12px}
+.kv div{flex:1;min-width:0;color:#27303f;line-height:1.45}
+.sheet .cls{width:100%;margin-top:14px;border:none;border-radius:12px;background:#2f6df6;color:#fff;
+  font-size:14px;font-weight:700;padding:13px;font-family:inherit;cursor:pointer}
+/* 设置弹窗 */
+.dlg{position:fixed;inset:0;background:rgba(16,24,40,.42);display:none;z-index:30;
+  align-items:center;justify-content:center;padding:20px}
+.dlg.show{display:flex}
+.panel{width:100%;max-width:400px;background:#fff;border-radius:18px;padding:20px}
+.panel h3{margin:0 0 6px;font-size:16px;font-weight:800}
+.panel p{margin:0 0 12px;font-size:12px;color:#8b95ab;line-height:1.6}
+.panel input{width:100%;border:1px solid #e2e8f2;border-radius:11px;padding:12px;
+  font-size:13px;font-family:inherit;background:#f8fafd;color:#1c2434}
+.panel input:focus{outline:none;border-color:#8fb2ff;background:#fff}
+.panel .row{display:flex;gap:9px;margin-top:14px}
+.panel button{flex:1;border:none;border-radius:11px;padding:12px;font-size:13.5px;
+  font-weight:700;font-family:inherit;cursor:pointer}
+.panel .pri{background:#2f6df6;color:#fff}
+.panel .sec{background:#eef1f7;color:#5b6680}
+.err{color:#d64545;font-size:11.5px;margin-top:9px;min-height:1px}
+@media (min-width:560px){
+  body{padding-top:28px}
+  h1{font-size:26px}
+  .cell{min-height:64px}
+  .cell .cn{font-size:11px}
+  .cell .cr{font-size:9.5px}
+  .sl b{font-size:11px}
+  .sl i{font-size:10px}
+  .gh{font-size:11.5px}
+  .grid{grid-template-columns:48px repeat(7,minmax(0,1fr));gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="htxt">
+      <h1 id="termName">我的课表</h1>
+      <div class="sub" id="subline"><span>正在读取…</span></div>
+    </div>
+    <div class="tools">
+      <button class="icobtn" id="btnRefresh" title="刷新">⟳</button>
+      <button class="icobtn" id="btnCfg" title="设置数据地址">⚙</button>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="schools" id="schools"></div>
+
+  <div class="weekbar" id="weekbar" style="display:none">
+    <button class="arrow" id="wkPrev">‹</button>
+    <div class="mid"><b id="wkTitle">第 1 周</b><small id="wkRange"></small></div>
+    <button class="arrow" id="wkNext">›</button>
+    <button class="now" id="wkNow">本周</button>
+  </div>
+
+  <div id="body">
+    <div class="skel"></div>
+    <div class="skel" style="height:340px"></div>
+  </div>
+
+  <div class="hint" id="hint">数据来自你自己的网站 · 点格子看详情</div>
+</div>
+
+<!-- 课程详情 -->
+<div class="mask" id="mask">
+  <div class="sheet">
+    <h3 id="dName">课程</h3>
+    <div class="tagline" id="dTag"></div>
+    <div class="kv"><span>时间</span><div id="dTime"></div></div>
+    <div class="kv"><span>地点</span><div id="dRoom"></div></div>
+    <div class="kv"><span>教师</span><div id="dTeacher"></div></div>
+    <div class="kv"><span>周次</span><div id="dWeeks"></div></div>
+    <button class="cls" id="dOk">知道了</button>
+  </div>
+</div>
+
+<!-- 数据地址设置 -->
+<div class="dlg" id="dlg">
+  <div class="panel">
+    <h3>课表数据地址</h3>
+    <p>填你在「发布同步」页看到的数据地址，一般是<br>https://你的用户名.github.io/timetable/data.json</p>
+    <input id="srcInput" placeholder="https://用户名.github.io/timetable/data.json" autocomplete="off" spellcheck="false">
+    <div class="err" id="srcErr"></div>
+    <div class="row">
+      <button class="sec" id="srcCancel">取消</button>
+      <button class="pri" id="srcSave">保存并刷新</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var SRC_KEY = 'tt-view-src-v1';
+var DATA_KEY = 'tt-view-data-v1';
+var SCH_KEY = 'tt-view-school-v1';
+var WEEK_KEY = 'tt-view-week-v1';
+
+var src = '';
+var data = null;
+var schoolId = '';
+var viewWeek = 0;      // 0 = 跟随本周
+var lastFetch = 0;
+var loading = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* ---------- 日期 / 周次 ---------- */
+function parseDate(s){
+  if(!s) return null;
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s).trim());
+  if(!m) return null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0);
+  return isNaN(d.getTime()) ? null : d;
+}
+function dayStart(d){
+  var x = new Date(d.getTime());
+  x.setHours(0,0,0,0);
+  return x;
+}
+function weekOf(when){
+  var st = parseDate(data && data.termStart);
+  var total = Math.max(1, parseInt((data && data.weeksTotal) || 20, 10));
+  if(!st) return 1;
+  var diff = dayStart(when || new Date()).getTime() - dayStart(st).getTime();
+  var w = Math.floor(diff / 604800000) + 1;
+  return Math.min(Math.max(w, 1), total);
+}
+function curWeek(){ return weekOf(new Date()); }
+function weeksTotal(){ return Math.max(1, parseInt((data && data.weeksTotal) || 20, 10)); }
+
+/* "1-16" "1-8,10-16" "2-16双" "1-16单" 空=每周；返回 null 表示每周 */
+function parseWeeks(raw){
+  if(!raw) return null;
+  var s = String(raw).trim();
+  if(!s) return null;
+  var odd = s.indexOf('单') >= 0, even = s.indexOf('双') >= 0;
+  s = s.replace(/[单双周]/g,'').replace(/[，、;；]/g,',').replace(/\s/g,'');
+  var set = {};
+  var any = false;
+  s.split(',').forEach(function(part){
+    if(!part) return;
+    var p = part.split(/[-~至]/);
+    var a = parseInt(p[0], 10);
+    var b = p.length > 1 ? parseInt(p[1], 10) : a;
+    if(isNaN(a) || isNaN(b)) return;
+    if(a > b){ var t = a; a = b; b = t; }
+    if(b - a > 60) b = a + 60;
+    for(var i = a; i <= b; i++){
+      if(odd && i % 2 === 0) continue;
+      if(even && i % 2 === 1) continue;
+      set[i] = 1; any = true;
+    }
+  });
+  return any ? set : null;
+}
+function inWeek(c, w){
+  var set = parseWeeks(c && c.weeks);
+  return !set || !!set[w];
+}
+function weeksText(c){
+  if(!c || !c.weeks) return '';
+  var s = String(c.weeks).trim();
+  return /周$/.test(s) ? s : s + '周';
+}
+
+/* ---------- 学校 / 时令 ---------- */
+function school(){
+  if(!data || !data.schools || !data.schools.length) return null;
+  for(var i = 0; i < data.schools.length; i++)
+    if(data.schools[i].id === schoolId) return data.schools[i];
+  return data.schools[0];
+}
+function isSummer(){
+  var g = (data && data.summer) || {};
+  var from = parseInt(g.fromMonth || 5, 10), to = parseInt(g.toMonth || 9, 10);
+  var m = new Date().getMonth() + 1;
+  return from <= to ? (m >= from && m <= to) : (m >= from || m <= to);
+}
+function timetable(){
+  var sc = school();
+  if(!sc || !sc.timetables) return null;
+  if(!sc.seasonal) return sc.timetables['default'] || sc.timetables[Object.keys(sc.timetables)[0]];
+  return isSummer() ? (sc.timetables.summer || sc.timetables.winter)
+                    : (sc.timetables.winter || sc.timetables.summer);
+}
+function seasonLabel(){
+  var sc = school();
+  if(!sc) return '';
+  if(!sc.seasonal) return '固定作息';
+  var t = timetable();
+  return (t && t.label ? t.label : (isSummer() ? '夏时令' : '冬时令')) + ' · ' + (new Date().getMonth() + 1) + ' 月';
+}
+function findCourse(day, slot){
+  var sc = school();
+  if(!sc || !sc.courses) return null;
+  for(var i = 0; i < sc.courses.length; i++){
+    var c = sc.courses[i];
+    if(c.day === day && c.slot === slot) return c;
+  }
+  return null;
+}
+
+/* ---------- 数据读写 ---------- */
+function readCfg(){
+  try{ src = localStorage.getItem(SRC_KEY) || ''; }catch(e){ src = ''; }
+  var q = new URLSearchParams(location.search).get('src');
+  if(q){ src = q; try{ localStorage.setItem(SRC_KEY, q); }catch(e){} }
+  try{ schoolId = localStorage.getItem(SCH_KEY) || ''; }catch(e){}
+  try{ viewWeek = parseInt(localStorage.getItem(WEEK_KEY) || '0', 10) || 0; }catch(e){ viewWeek = 0; }
+}
+function saveCfg(){
+  try{
+    if(src) localStorage.setItem(SRC_KEY, src);
+    if(schoolId) localStorage.setItem(SCH_KEY, schoolId);
+    localStorage.setItem(WEEK_KEY, String(viewWeek));
+  }catch(e){}
+}
+function cacheGet(){
+  try{
+    var raw = localStorage.getItem(DATA_KEY);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    return o && o.schools ? o : null;
+  }catch(e){ return null; }
+}
+function cacheSet(d){
+  try{ localStorage.setItem(DATA_KEY, JSON.stringify(d)); }catch(e){}
+}
+function banner(msg){
+  var b = $('banner');
+  if(!msg){ b.className = 'banner'; b.textContent = ''; return; }
+  b.className = 'banner show';
+  b.textContent = msg;
+}
+
+function fetchData(manual){
+  if(!src){
+    openDlg(true);
+    return;
+  }
+  if(loading) return;
+  loading = true;
+  $('btnRefresh').classList.add('spin');
+  banner('');
+  var url = src + (src.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  var done = function(ok, text){
+    loading = false;
+    $('btnRefresh').classList.remove('spin');
+    if(!ok){
+      if(!data) banner('读取失败：' + text + '。检查地址是否能在浏览器直接打开。');
+      else banner('这次没更新成功（' + text + '），下面是上次的数据。');
+      renderAll();
+      return;
+    }
+    lastFetch = Date.now();
+    renderAll();
+    if(manual) flash('已更新到最新');
+  };
+  fetch(url, {cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function(txt){
+    var o;
+    try{ o = JSON.parse(txt); }catch(e){ throw new Error('内容不是合法 JSON'); }
+    if(!o || !o.schools || !o.schools.length) throw new Error('没有课程数据');
+    data = o;
+    cacheSet(o);
+    done(true);
+  }).catch(function(e){
+    done(false, e && e.message ? e.message : '网络错误');
+  });
+}
+
+function flash(msg){
+  var h = $('hint');
+  var old = h.innerHTML;
+  h.innerHTML = esc(msg);
+  setTimeout(function(){ h.innerHTML = old; }, 1600);
+}
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  if(!data){
+    $('termName').textContent = '我的课表';
+    $('subline').innerHTML = '<span>还没有数据 · 点 ⚙ 填数据地址</span>';
+    $('weekbar').style.display = 'none';
+    $('body').innerHTML = '<div class="card" style="text-align:center;padding:34px 18px;color:#8b95ab;font-size:13px;line-height:1.7">' +
+      '第一次使用，需要知道你课表数据的网址。<br>点右上角 <b style="color:#2f6df6">⚙</b> 填进去就行。</div>';
+    return;
+  }
+  var sc = school();
+  if(!schoolId && sc) schoolId = sc.id;
+  $('termName').textContent = data.term || '我的课表';
+  $('subline').innerHTML = '<span>' + esc(sc ? sc.name : '') + '</span><i class="dot"></i><span>' +
+    esc(seasonLabel()) + '</span>';
+  $('hint').innerHTML = '共 ' + weeksTotal() + ' 周 · ' +
+    (data.updatedAt ? '更新于 ' + esc(data.updatedAt) : '点 ⟳ 刷新') + ' · 点格子看详情';
+
+  renderSchools();
+  renderWeekbar();
+  $('body').innerHTML = todayHtml() + gridHtml();
+  bindBody();
+  saveCfg();
+}
+
+function renderSchools(){
+  var box = $('schools');
+  if(!data.schools || data.schools.length < 2){ box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  box.innerHTML = data.schools.map(function(s){
+    return '<button data-sid="' + esc(s.id) + '" class="' + (s.id === schoolId ? 'on' : '') + '">' + esc(s.name) + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(box.children, function(b){
+    b.onclick = function(){
+      schoolId = b.getAttribute('data-sid');
+      saveCfg();
+      renderAll();
+    };
+  });
+}
+
+function renderWeekbar(){
+  var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek, max = weeksTotal();
+  $('weekbar').style.display = 'flex';
+  var t = $('wkTitle');
+  t.textContent = '第 ' + w + ' 周' + (w === cw ? '' : ' · 非本周');
+  t.className = w === cw ? '' : 'away';
+  $('wkRange').textContent = rangeText(w);
+  $('wkPrev').disabled = w <= 1;
+  $('wkNext').disabled = w >= max;
+  $('wkNow').className = 'now' + (w === cw ? ' off' : '');
+}
+
+function rangeText(w){
+  var st = parseDate(data.termStart);
+  if(!st) return '';
+  var a = new Date(st.getTime() + (w - 1) * 604800000);
+  var b = new Date(a.getTime() + 6 * 86400000);
+  return (a.getMonth() + 1) + '/' + a.getDate() + ' – ' + (b.getMonth() + 1) + '/' + b.getDate();
+}
+function dayDate(w, idx){
+  var st = parseDate(data.termStart);
+  if(!st) return '';
+  var d = new Date(st.getTime() + ((w - 1) * 7 + idx) * 86400000);
+  return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+}
+
+function todayHtml(){
+  var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek, isNow = (w === cw);
+  var idx = (new Date().getDay() + 6) % 7;
+  var tt = timetable();
+  var slots = (tt && tt.slots) || [];
+  var list = [];
+  var sc = school();
+  if(sc && sc.courses) sc.courses.forEach(function(c){
+    if(c.day === idx && inWeek(c, w)) list.push(c);
+  });
+  list.sort(function(a,b){ return a.slot - b.slot; });
+
+  var h = '<div class="today"><div class="r1"><div class="lab">' +
+    (isNow ? '今天' : '第 ' + w + ' 周') + '</div><div class="dy">' +
+    ((data.days && data.days[idx]) || '') + '</div><div class="cnt">' +
+    (list.length ? list.length + ' 节课' : '无课') + '</div></div>';
+
+  if(!list.length){
+    h += '<div class="empty">' + (isNow ? '今天没有课，好好休息' : '这一周这天没有课') + '</div>';
+  } else {
+    list.forEach(function(c){
+      var sl = slots[c.slot] || {};
+      h += '<div class="cls" data-day="' + c.day + '" data-slot="' + c.slot + '">' +
+        '<div class="tm">' + esc(sl.start || '') + '–' + esc(sl.end || '') + '</div>' +
+        '<div class="nm">' + esc(c.name) + '</div>' +
+        '<div class="rm">' + esc(c.room || '') + '</div></div>';
+    });
+  }
+  h += '<div class="foot">' + (isNow ? ((new Date().getMonth()+1) + ' 月 ' + new Date().getDate() + ' 日') :
+        (dayDate(w, idx))) + ' · ' + esc(seasonLabel()) + '</div></div>';
+  return h;
+}
+
+function gridHtml(){
+  var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek;
+  var todayIdx = (w === cw) ? ((new Date().getDay() + 6) % 7) : -1;
+  var tt = timetable();
+  var slots = (tt && tt.slots) || [];
+  var days = (data.days && data.days.length) ? data.days : ['周一','周二','周三','周四','周五','周六','周日'];
+  var h = '<div class="card"><div class="grid">';
+  h += '<div class="gh corner">节次</div>';
+  days.forEach(function(d, i){
+    h += '<div class="gh' + (i === todayIdx ? ' td' : '') + '">' + esc(d) + '</div>';
+  });
+  slots.forEach(function(sl, si){
+    h += '<div class="sl"><b>' + esc(sl.name || ('第' + (si+1) + '节')) + '</b><i>' + esc(sl.start || '') + '</i></div>';
+    for(var d = 0; d < days.length; d++){
+      var c = findCourse(d, si);
+      if(!c){ h += '<div class="cell"></div>'; continue; }
+      var on = inWeek(c, w);
+      h += '<div class="cell has' + (on ? '' : ' off') + '" data-day="' + d + '" data-slot="' + si + '" style="' +
+        (on ? 'background:' + tint(c.color) + ';' : '') + '">' +
+        '<div class="cn">' + esc(c.name) + '</div>' +
+        '<div class="cr">' + esc(on ? (c.room || '') : (c.weeks || '')) + '</div></div>';
+    }
+  });
+  h += '</div></div>';
+  return h;
+}
+
+function tint(hex){
+  var h = String(hex || '#2f6df6').replace('#','');
+  if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  if(isNaN(r) || isNaN(g) || isNaN(b)){ r = 47; g = 109; b = 246; }
+  var m = 0.13;
+  return 'rgb(' + Math.round(255-(255-r)*m) + ',' + Math.round(255-(255-g)*m) + ',' + Math.round(255-(255-b)*m) + ')';
+}
+
+function bindBody(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-day][data-slot]'), function(el){
+    el.onclick = function(){
+      var c = findCourse(+el.getAttribute('data-day'), +el.getAttribute('data-slot'));
+      if(c) showDetail(c);
+    };
+  });
+}
+
+function showDetail(c){
+  var tt = timetable();
+  var sl = (tt && tt.slots && tt.slots[c.slot]) || {};
+  var sc = school();
+  $('dName').textContent = c.name;
+  $('dTag').textContent = (sc ? sc.name : '') + ' · ' + seasonLabel();
+  $('dTime').textContent = ((data.days && data.days[c.day]) || '') + '  ' + (sl.name || '') +
+    '  ' + (sl.start || '') + '–' + (sl.end || '') + (sl.rest ? '（课间 ' + sl.rest + '）' : '');
+  $('dRoom').textContent = c.room || '—';
+  $('dTeacher').textContent = c.teacher || '—';
+  var wt = weeksText(c), cw = curWeek(), vw = viewWeek <= 0 ? cw : viewWeek;
+  $('dWeeks').textContent = wt ? (wt + '（' + (vw === cw ? '本周' : '第 ' + vw + ' 周') +
+    (inWeek(c, vw) ? '有课）' : '不上）')) : '每周';
+  $('mask').classList.add('show');
+}
+
+function openDlg(first){
+  $('srcInput').value = src || '';
+  $('srcErr').textContent = '';
+  $('srcCancel').style.display = first ? 'none' : 'block';
+  $('dlg').classList.add('show');
+  setTimeout(function(){ if(!first) $('srcInput').focus(); }, 60);
+}
+
+/* ---------- 事件 ---------- */
+$('btnRefresh').onclick = function(){ fetchData(true); };
+$('btnCfg').onclick = function(){ openDlg(false); };
+$('srcCancel').onclick = function(){ $('dlg').classList.remove('show'); };
+$('srcSave').onclick = function(){
+  var v = $('srcInput').value.trim();
+  if(!v){ $('srcErr').textContent = '请填数据地址'; return; }
+  if(!/^https?:\/\//i.test(v)){ $('srcErr').textContent = '地址要以 http:// 或 https:// 开头'; return; }
+  src = v;
+  saveCfg();
+  $('dlg').classList.remove('show');
+  data = null;
+  $('body').innerHTML = '<div class="skel"></div><div class="skel" style="height:340px"></div>';
+  fetchData(true);
+};
+$('srcInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('srcSave').click(); });
+
+$('wkPrev').onclick = function(){
+  var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek;
+  if(w > 1){ viewWeek = w - 1; saveCfg(); renderWeekbar(); $('body').innerHTML = todayHtml() + gridHtml(); bindBody(); }
+};
+$('wkNext').onclick = function(){
+  var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek;
+  if(w < weeksTotal()){ viewWeek = w + 1; saveCfg(); renderWeekbar(); $('body').innerHTML = todayHtml() + gridHtml(); bindBody(); }
+};
+$('wkNow').onclick = function(){
+  viewWeek = 0; saveCfg(); renderWeekbar(); $('body').innerHTML = todayHtml() + gridHtml(); bindBody();
+};
+
+$('mask').onclick = function(e){ if(e.target === $('mask')) $('mask').classList.remove('show'); };
+$('dOk').onclick = function(){ $('mask').classList.remove('show'); };
+$('dlg').onclick = function(e){ if(e.target === $('dlg') && $('srcCancel').style.display !== 'none') $('dlg').classList.remove('show'); };
+
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible' && src && Date.now() - lastFetch > 1800000) fetchData(false);
+});
+
+/* ---------- 启动 ---------- */
+readCfg();
+data = cacheGet();
+renderAll();
+if(src) fetchData(false);
+else openDlg(true);
+
+})();
+</script>
+</body>
+</html>
