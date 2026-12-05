@@ -81,14 +81,18 @@ h1{margin:0;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.4px
 .sl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0}
 .sl b{font-size:10px;color:#5b6680;font-weight:700}
 .sl i{font-size:9px;color:#9aa4b8;font-style:normal;margin-top:1px;font-variant-numeric:tabular-nums}
-.cell{min-height:56px;border-radius:8px;background:#f7f9fd;padding:4px 2px;
+.cell{min-height:70px;border-radius:8px;background:#f7f9fd;padding:4px 2px;
   display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
 .cell.has{cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
 .cell .cn{font-size:9.5px;font-weight:700;line-height:1.22;color:#27303f;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .cell .cr{font-size:8px;line-height:1.15;margin-top:auto;color:#6a7488;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell.off{background:#f4f5f8;opacity:.62}
+.cell.ov{box-shadow:inset 0 0 0 1.6px #2f6df6}
+.cell.ov .cn{color:#1d4ed8}
+.cell.stop{background:#f4f5f8;box-shadow:inset 0 0 0 1.6px #d8dfeb}
+.cell.stop .cn{color:#a8b1c4;font-weight:500}
 .cell.off .cn{color:#8b95ab}
 .cell.off .cr{color:#a8b0c2}
 /* 提示 / 状态 */
@@ -133,7 +137,7 @@ h1{margin:0;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.4px
 @media (min-width:560px){
   body{padding-top:28px}
   h1{font-size:26px}
-  .cell{min-height:64px}
+  .cell{min-height:76px}
   .cell .cn{font-size:11px}
   .cell .cr{font-size:9.5px}
   .sl b{font-size:11px}
@@ -318,6 +322,43 @@ function findCourse(day, slot){
   return null;
 }
 
+/* 同一格不同周可能排不同课 */
+function coursesAt(day, slot){
+  var sc = school();
+  if(!sc || !sc.courses) return [];
+  return sc.courses.filter(function(c){ return c.day === day && c.slot === slot; });
+}
+function courseAt(w, day, slot){
+  var list = coursesAt(day, slot);
+  if(!list.length) return null;
+  for(var i = 0; i < list.length; i++) if(inWeek(list[i], w)) return list[i];
+  return list[0];
+}
+
+/* 按周临时调整：school.overrides = [{week,day,slot,name,room,teacher,color}] */
+function findOverride(w, day, slot){
+  var sc = school();
+  if(!sc || !sc.overrides) return null;
+  for(var i = 0; i < sc.overrides.length; i++){
+    var o = sc.overrides[i];
+    if(+o.week === +w && +o.day === +day && +o.slot === +slot) return o;
+  }
+  return null;
+}
+/* 某周某格实际显示什么；返回 null 表示空 */
+function cellAt(w, day, slot){
+  var ov = findOverride(w, day, slot);
+  if(ov){
+    if(!ov.name) return {stop:true, ov:true, on:false, name:'', room:'', teacher:'', color:'#c3cad8'};
+    return {ov:true, on:true, stop:false, name:ov.name, room:ov.room || '',
+            teacher:ov.teacher || '', color:ov.color || '#2f6df6'};
+  }
+  var c = courseAt(w, day, slot);
+  if(!c) return null;
+  return {ov:false, on:inWeek(c, w), stop:false, name:c.name, room:c.room || '',
+          teacher:c.teacher || '', color:c.color || '#2f6df6', c:c};
+}
+
 /* ---------- 数据读写 ---------- */
 function readCfg(){
   try{ src = localStorage.getItem(SRC_KEY) || ''; }catch(e){ src = ''; }
@@ -469,11 +510,10 @@ function todayHtml(){
   var tt = timetable();
   var slots = (tt && tt.slots) || [];
   var list = [];
-  var sc = school();
-  if(sc && sc.courses) sc.courses.forEach(function(c){
-    if(c.day === idx && inWeek(c, w)) list.push(c);
+  slots.forEach(function(_, si){
+    var cell = cellAt(w, idx, si);
+    if(cell && cell.on && cell.name) list.push({slot: si, cell: cell});
   });
-  list.sort(function(a,b){ return a.slot - b.slot; });
 
   var h = '<div class="today"><div class="r1"><div class="lab">' +
     (isNow ? '今天' : '第 ' + w + ' 周') + '</div><div class="dy">' +
@@ -483,12 +523,12 @@ function todayHtml(){
   if(!list.length){
     h += '<div class="empty">' + (isNow ? '今天没有课，好好休息' : '这一周这天没有课') + '</div>';
   } else {
-    list.forEach(function(c){
-      var sl = slots[c.slot] || {};
-      h += '<div class="cls" data-day="' + c.day + '" data-slot="' + c.slot + '">' +
+    list.forEach(function(it){
+      var sl = slots[it.slot] || {};
+      h += '<div class="cls" data-day="' + idx + '" data-slot="' + it.slot + '">' +
         '<div class="tm">' + esc(sl.start || '') + '–' + esc(sl.end || '') + '</div>' +
-        '<div class="nm">' + esc(c.name) + '</div>' +
-        '<div class="rm">' + esc(c.room || '') + '</div></div>';
+        '<div class="nm">' + esc(it.cell.name) + '</div>' +
+        '<div class="rm">' + esc(it.cell.room || '') + '</div></div>';
     });
   }
   h += '<div class="foot">' + (isNow ? ((new Date().getMonth()+1) + ' 月 ' + new Date().getDate() + ' 日') :
@@ -510,13 +550,18 @@ function gridHtml(){
   slots.forEach(function(sl, si){
     h += '<div class="sl"><b>' + esc(sl.name || ('第' + (si+1) + '节')) + '</b><i>' + esc(sl.start || '') + '</i></div>';
     for(var d = 0; d < days.length; d++){
-      var c = findCourse(d, si);
-      if(!c){ h += '<div class="cell"></div>'; continue; }
-      var on = inWeek(c, w);
-      h += '<div class="cell has' + (on ? '' : ' off') + '" data-day="' + d + '" data-slot="' + si + '" style="' +
-        (on ? 'background:' + tint(c.color) + ';' : '') + '">' +
-        '<div class="cn">' + esc(c.name) + '</div>' +
-        '<div class="cr">' + esc(on ? (c.room || '') : (c.weeks || '')) + '</div></div>';
+      var cell = cellAt(w, d, si);
+      if(!cell){ h += '<div class="cell"></div>'; continue; }
+      if(cell.stop){
+        h += '<div class="cell has stop" data-day="' + d + '" data-slot="' + si + '">' +
+          '<div class="cn">停课</div><div class="cr">第 ' + w + ' 周</div></div>';
+        continue;
+      }
+      h += '<div class="cell has' + (cell.on ? '' : ' off') + (cell.ov ? ' ov' : '') +
+        '" data-day="' + d + '" data-slot="' + si + '" style="' +
+        (cell.on ? 'background:' + tint(cell.color) + ';' : '') + '">' +
+        '<div class="cn">' + esc(cell.name) + '</div>' +
+        '<div class="cr">' + esc(cell.on ? (cell.room || '') : (cell.c ? cell.c.weeks : '')) + '</div></div>';
     }
   });
   h += '</div></div>';
@@ -533,27 +578,32 @@ function tint(hex){
 }
 
 function bindBody(){
+  var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek;
   Array.prototype.forEach.call(document.querySelectorAll('[data-day][data-slot]'), function(el){
     el.onclick = function(){
-      var c = findCourse(+el.getAttribute('data-day'), +el.getAttribute('data-slot'));
-      if(c) showDetail(c);
+      var cell = cellAt(w, +el.getAttribute('data-day'), +el.getAttribute('data-slot'));
+      if(cell && cell.name){ cell.day = +el.getAttribute('data-day'); cell.slot = +el.getAttribute('data-slot'); showDetail(cell); }
     };
   });
 }
 
-function showDetail(c){
+function showDetail(cell){
   var tt = timetable();
-  var sl = (tt && tt.slots && tt.slots[c.slot]) || {};
+  var sl = (tt && tt.slots && tt.slots[cell.slot != null ? cell.slot : 0]) || {};
   var sc = school();
-  $('dName').textContent = c.name;
-  $('dTag').textContent = (sc ? sc.name : '') + ' · ' + seasonLabel();
-  $('dTime').textContent = ((data.days && data.days[c.day]) || '') + '  ' + (sl.name || '') +
+  var cw = curWeek(), vw = viewWeek <= 0 ? cw : viewWeek;
+  $('dName').textContent = cell.name;
+  $('dTag').textContent = (sc ? sc.name : '') + ' · ' + seasonLabel() +
+    (cell.ov ? ' · 第 ' + vw + ' 周临时调整' : '');
+  $('dTime').textContent = ((data.days && data.days[cell.day]) || '') + '  ' + (sl.name || '') +
     '  ' + (sl.start || '') + '–' + (sl.end || '') + (sl.rest ? '（课间 ' + sl.rest + '）' : '');
-  $('dRoom').textContent = c.room || '—';
-  $('dTeacher').textContent = c.teacher || '—';
-  var wt = weeksText(c), cw = curWeek(), vw = viewWeek <= 0 ? cw : viewWeek;
-  $('dWeeks').textContent = wt ? (wt + '（' + (vw === cw ? '本周' : '第 ' + vw + ' 周') +
-    (inWeek(c, vw) ? '有课）' : '不上）')) : '每周';
+  $('dRoom').textContent = cell.room || '—';
+  $('dTeacher').textContent = cell.teacher || '—';
+  var wt = cell.ov ? (cell.name ? '仅第 ' + vw + ' 周' : '第 ' + vw + ' 周停课')
+                   : weeksText(cell.c);
+  if(!cell.ov && wt) wt += (inWeek(cell.c, vw) ? '（' + (vw === cw ? '本周' : '第 ' + vw + ' 周') + '有课）'
+                                               : '（' + (vw === cw ? '本周' : '第 ' + vw + ' 周') + '不上）');
+  $('dWeeks').textContent = wt || '每周';
   $('mask').classList.add('show');
 }
 
