@@ -71,6 +71,25 @@ body{
 .today li .r{opacity:.85;font-size:12px}
 .today .none{font-size:13px;opacity:.9;margin-top:6px}
 
+/* 周次条 */
+.weekbar{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.weekbar .arrow{width:34px;height:34px;flex:none;border:none;border-radius:10px;background:#fff;
+  color:#4a556e;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(23,44,95,.08)}
+.weekbar .arrow:active{background:#eef3ff}
+.weekbar .arrow:disabled{opacity:.35}
+.weekbar .mid{flex:1;text-align:center;background:#fff;border-radius:10px;padding:7px 6px;
+  box-shadow:0 1px 4px rgba(23,44,95,.08);font-size:13.5px;font-weight:600;color:#2f3a52}
+.weekbar .mid small{display:block;font-size:10.5px;color:#9aa4b8;font-weight:400;margin-top:1px}
+.weekbar .now{flex:none;border:none;border-radius:10px;background:#e9f1ff;color:#2f6df6;
+  font-size:12px;font-weight:600;padding:9px 11px;font-family:inherit;cursor:pointer}
+.weekbar .now.off{opacity:.4}
+.grid .cell.off-week{background:#f4f5f8 !important;box-shadow:none !important;opacity:.62}
+.grid .cell.off-week .cn{color:#8b95ab !important}
+.grid .cell.off-week .cr{color:#a8b0c2}
+.wkquick{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.wkquick .mini{font-size:11.5px;padding:5px 9px}
+.wk{font-size:8.5px;color:#a0a9bd;margin-top:1px;line-height:1}
+
 /* 课表 */
 .card{background:var(--card);border-radius:var(--radius);padding:7px;box-shadow:0 2px 10px rgba(23,44,95,.06)}
 .grid{display:grid;gap:4px;width:100%}
@@ -191,6 +210,12 @@ input:focus,select:focus{border-color:#b9cdfb;background:#fff}
 <div class="wrap">
   <!-- 课表 -->
   <div id="pane-view">
+    <div class="weekbar">
+      <button class="arrow" id="wkPrev">‹</button>
+      <div class="mid" id="wkMid">第 1 周<small>点「本周」回到现在</small></div>
+      <button class="arrow" id="wkNext">›</button>
+      <button class="now" id="wkNow">本周</button>
+    </div>
     <div class="today" id="todayCard"></div>
     <div class="card"><div class="grid" id="grid"></div></div>
     <div class="hint" id="gridHint">点击任意格子即可添加 / 修改课程</div>
@@ -268,6 +293,11 @@ input:focus,select:focus{border-color:#b9cdfb;background:#fff}
       <h2>学期信息</h2>
       <label class="f">学期名称</label>
       <input id="fTerm" placeholder="2026 秋季学期">
+      <label class="f">第一周的周一（用来算「第几周」）</label>
+      <input id="fStart" type="date">
+      <label class="f">这个学期一共几周</label>
+      <input id="fWeeks" type="number" min="1" max="30" placeholder="20">
+      <div class="msg info" id="wkInfo"></div>
     </div>
 
     <div class="sec">
@@ -309,6 +339,15 @@ input:focus,select:focus{border-color:#b9cdfb;background:#fff}
     <input id="inRoom" placeholder="例如 32教B201">
     <label class="f">任课教师</label>
     <input id="inTeacher" placeholder="例如 张老师">
+    <label class="f">上课周次 <span style="color:#a0a9bd;font-weight:400">（不填 = 每周都上）</span></label>
+    <input id="inWeeks" placeholder="例如 1-16 或 1-8,10-16">
+    <div class="wkquick">
+      <button class="mini" data-wk="full">全学期</button>
+      <button class="mini" data-wk="a">前半学期</button>
+      <button class="mini" data-wk="b">后半学期</button>
+      <button class="mini" data-wk="odd">单周</button>
+      <button class="mini" data-wk="even">双周</button>
+    </div>
     <label class="f">颜色</label>
     <div class="colors" id="colors"></div>
     <div class="acts">
@@ -333,6 +372,8 @@ function defaultData(){
   return {
     term: '2026 秋季学期',
     updatedAt: '',
+    termStart: firstMonday(),
+    weeksTotal: 20,
     days: DAYS.slice(),
     summer: {fromMonth: 5, toMonth: 9},
     defaultSchool: 'jsu',
@@ -391,6 +432,8 @@ function normalize(o){
   const d = Object.assign({}, base, o || {});
   d.days = (Array.isArray(d.days) && d.days.length) ? d.days : base.days.slice();
   d.summer = Object.assign({fromMonth:5, toMonth:9}, d.summer || {});
+  d.termStart = /^\d{4}-\d{2}-\d{2}$/.test(d.termStart || '') ? d.termStart : firstMonday();
+  d.weeksTotal = Math.min(30, Math.max(1, +d.weeksTotal || 20));
 
   // 兼容老版本（只有 slots + courses 的平铺数据）
   if(!Array.isArray(d.schools) || !d.schools.length){
@@ -434,7 +477,8 @@ function normalize(o){
     sc.courses = sc.courses.map(c => ({
       day: +c.day, slot: +c.slot,
       name: String(c.name || ''), room: String(c.room || ''),
-      teacher: String(c.teacher || ''), color: c.color || PALETTE[0]
+      teacher: String(c.teacher || ''), color: c.color || PALETTE[0],
+      weeks: String(c.weeks || '')
     })).filter(c => c.name && c.day >= 0 && c.slot >= 0);
   });
 
@@ -445,6 +489,76 @@ function normalize(o){
 function save(){ localStorage.setItem(LS_KEY, JSON.stringify(D)); }
 function cfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); }catch(e){ return {}; } }
 function setCfg(o){ localStorage.setItem(CFG_KEY, JSON.stringify(Object.assign(cfg(), o))); }
+
+/* ==================== 周次 ==================== */
+/* 学期第一周周一：默认取 9 月 1 日所在那一周的周一 */
+function firstMonday(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const t = new Date(y, 8, 1);           // 9 月 1 日
+  const w = t.getDay() === 0 ? 6 : t.getDay() - 1;  // 周一为 0
+  t.setDate(t.getDate() - w);
+  return fmtDate(t);
+}
+function fmtDate(d){
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function parseDate(str){
+  const m = String(str || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return null;
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return isNaN(d.getTime()) ? null : d;
+}
+const DAY_MS = 86400000;
+/* 今天属于第几周（学期开始前算第 1 周，结束后停在上限） */
+function weekOf(date){
+  const st = parseDate(D.termStart) || parseDate(firstMonday());
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diff = Math.floor((day - st) / DAY_MS);
+  const w = Math.floor(diff / 7) + 1;
+  if(w < 1) return 1;
+  if(w > (D.weeksTotal || 20)) return D.weeksTotal || 20;
+  return w;
+}
+function currentWeek(){ return weekOf(new Date()); }
+
+/* 课程周次表达式：支持 "1-16" "1-8,10-16" "1-16单" "1-16双" "3" 空=每周 */
+function parseWeeks(str){
+  const raw = String(str || '').trim();
+  if(!raw) return null;                       // null = 每周
+  const odd = /单/.test(raw), even = /双/.test(raw);
+  const set = {};
+  raw.replace(/[单双周\s]/g,'').split(/[,，、]/).forEach(part=>{
+    if(!part) return;
+    const m = part.match(/^(\d+)(?:[-~至](\d+))?$/);
+    if(!m) return;
+    let a = +m[1], b = m[2] ? +m[2] : a;
+    if(a > b){ const t = a; a = b; b = t; }
+    for(let i=a; i<=b; i++) set[i] = 1;
+  });
+  if(!Object.keys(set).length) return null;
+  if(odd || even){
+    Object.keys(set).forEach(k=>{
+      const n = +k;
+      if((odd && n % 2 === 0) || (even && n % 2 === 1)) delete set[k];
+    });
+  }
+  return set;
+}
+/* 这门课在这一周上不上 */
+function inWeek(c, w){
+  const set = parseWeeks(c && c.weeks);
+  if(!set) return true;
+  return !!set[w];
+}
+/* 周次显示："1-16周" / "" */
+function weeksLabel(c){
+  const raw = String((c && c.weeks) || '').trim();
+  if(!raw) return '';
+  return /周/.test(raw) ? raw : raw + '周';
+}
+let viewWeek = 0;   // 0 = 跟随本周
 
 /* ==================== 当前学校 / 时令 ==================== */
 function S(){
@@ -504,6 +618,7 @@ function renderAll(){
   const s = S();
   $('subTitle').textContent = `${s.name} · ${seasonLabel()}`;
   renderSchoolSeg();
+  renderWeekBar();
   renderGrid();
   renderToday();
   if(curTab === 'set') renderSettings();
@@ -530,29 +645,66 @@ function renderSchoolSeg(){
   }
 }
 
+function renderWeekBar(){
+  const cw = currentWeek();
+  const w = viewWeek || cw;
+  const max = D.weeksTotal || 20;
+  $('wkPrev').disabled = w <= 1;
+  $('wkNext').disabled = w >= max;
+  const st = parseDate(D.termStart);
+  let range = '';
+  if(st){
+    const a = new Date(st.getTime() + (w-1)*7*DAY_MS);
+    const b = new Date(a.getTime() + 6*DAY_MS);
+    range = `${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}`;
+  }
+  $('wkMid').innerHTML = `第 ${w} 周` + (w === cw ? '' : ` <span style="color:#2f6df6">· 非本周</span>`)
+    + `<small>${range || ''}</small>`;
+  const nb = $('wkNow');
+  nb.classList.toggle('off', w === cw);
+}
+
 function renderToday(){
+  const cw = currentWeek();
+  const w = viewWeek || cw;
   const ti = todayIndex();
-  const list = S().courses.filter(c => c.day === ti).sort((a,b)=>a.slot-b.slot);
+  const isNow = (w === cw);
+  const list = S().courses.filter(c => c.day === ti && inWeek(c, w)).sort((a,b)=>a.slot-b.slot);
   const t = new Date();
-  const lab = `${t.getMonth()+1} 月 ${t.getDate()} 日`;
-  let html = `<div class="row1"><div class="lab">今天</div><div class="day">${DAYS[ti]}</div>
+  let left;
+  if(isNow){
+    left = `${t.getMonth()+1} 月 ${t.getDate()} 日`;
+  }else{
+    const st = parseDate(D.termStart);
+    let dstr = '';
+    if(st){
+      const d = new Date(st.getTime() + ((w-1)*7 + ti)*DAY_MS);
+      dstr = `${d.getMonth()+1} 月 ${d.getDate()} 日`;
+    }
+    left = `第 ${w} 周 · ${dstr}`;
+  }
+  let html = `<div class="row1"><div class="lab">${isNow ? '今天' : '第 ' + w + ' 周'}</div>
+    <div class="day">${DAYS[ti]}</div>
     <div class="cnt">${list.length ? list.length + ' 节课' : '无课'}</div></div>`;
   if(list.length){
     html += '<ul>' + list.map(c=>{
       const s = SL()[c.slot] || {start:'', end:''};
+      const wl = weeksLabel(c);
       return `<li><span class="t">${esc(s.start)}-${esc(s.end)}</span>
         <span class="n">${esc(c.name)}</span>
-        <span class="r">${esc(c.room)}</span></li>`;
+        <span class="r">${esc(c.room)}</span>${wl ? `<span class="r" style="opacity:.7">${esc(wl)}</span>` : ''}</li>`;
     }).join('') + '</ul>';
-    html += `<div style="font-size:11px;opacity:.78;margin-top:7px">${lab} · ${esc(seasonLabel())}</div>`;
+    html += `<div style="font-size:11px;opacity:.78;margin-top:7px">${left} · ${esc(seasonLabel())}</div>`;
   }else{
-    html += `<div class="none">${lab} · ${esc(seasonLabel())} · 今天没有课，好好休息</div>`;
+    html += `<div class="none">${left} · ${esc(seasonLabel())} · ${isNow ? '今天没有课，好好休息' : '这一周没有课'}</div>`;
   }
   $('todayCard').innerHTML = html;
 }
 
 function renderGrid(){
-  const ti = todayIndex();
+  const cw = currentWeek();
+  const w = viewWeek || cw;
+  const ti = (w === cw) ? todayIndex() : -1;
   const g = $('grid');
   const slots = SL();
   g.style.gridTemplateColumns = `48px repeat(${D.days.length}, minmax(0, 1fr))`;
@@ -563,22 +715,37 @@ function renderGrid(){
     for(let di=0; di<D.days.length; di++){
       const c = findCourse(di, si);
       if(c){
+        const on = inWeek(c, w);
+        const wl = weeksLabel(c);
         const bg1 = mix(c.color, .84), bg2 = mix(c.color, .93);
-        h += `<div class="cell has" data-d="${di}" data-s="${si}"
-          style="background:linear-gradient(160deg,${bg1},${bg2});box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 2px rgba(20,40,90,.05)">
+        h += `<div class="cell has${on ? '' : ' off-week'}" data-d="${di}" data-s="${si}"
+          ${on ? `style="background:linear-gradient(160deg,${bg1},${bg2});box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 2px rgba(20,40,90,.05)"` : ''}>
           <div class="cn dark">${esc(c.name)}</div>
-          <div class="cr">${esc(c.room)}</div></div>`;
+          <div class="cr">${on ? esc(c.room) : esc(wl || '本周不上')}</div></div>`;
       }else{
         h += `<div class="cell" data-d="${di}" data-s="${si}"></div>`;
       }
     }
   });
   g.innerHTML = h;
+  const hint = $('gridHint');
+  if(w !== cw){
+    hint.innerHTML = `第 ${w} 周 · 灰色格子 = 那周不上 · 点「本周」回今天`;
+  }else{
+    hint.textContent = '点击任意格子即可添加 / 修改课程';
+  }
 }
 
 /* ==================== 设置 ==================== */
 function renderSettings(){
   $('fTerm').value = D.term || '';
+  $('fStart').value = D.termStart || firstMonday();
+  $('fWeeks').value = D.weeksTotal || 20;
+  const cw = currentWeek();
+  const st = parseDate(D.termStart);
+  $('wkInfo').textContent = st
+    ? `按这个日期算，今天（${new Date().getMonth()+1} 月 ${new Date().getDate()} 日）是第 ${cw} 周。`
+    : '日期填好才能算周次。';
   const opts = v => Array.from({length:12}, (_,i)=>
     `<option value="${i+1}" ${i+1===+v?'selected':''}>${i+1} 月</option>`).join('');
   $('sumFrom').innerHTML = opts(D.summer.fromMonth);
@@ -623,11 +790,30 @@ function openSheet(d, s){
   $('inName').value = c ? c.name : '';
   $('inRoom').value = c ? c.room : '';
   $('inTeacher').value = c ? c.teacher : '';
+  $('inWeeks').value = c ? (c.weeks || '') : '';
+  drawWkQuick();
   pickedColor = c ? c.color : PALETTE[(d + s) % PALETTE.length];
   drawColors();
   $('btnDel').style.display = c ? 'block' : 'none';
   $('mask').classList.add('on');
   setTimeout(()=>$('inName').focus(), 60);
+}
+
+function drawWkQuick(){
+  const max = D.weeksTotal || 20;
+  const half = Math.max(1, Math.round(max / 2));
+  const m = {
+    full: `1-${max}`,
+    a: `1-${half}`,
+    b: `${half+1}-${max}`,
+    odd: `1-${max}单`,
+    even: `2-${max}双`
+  };
+  document.querySelectorAll('[data-wk]').forEach(b=>{
+    b.textContent = b.dataset.wk === 'full' ? `全学期` : b.dataset.wk === 'a' ? `1-${half}周`
+      : b.dataset.wk === 'b' ? `${half+1}-${max}周` : b.dataset.wk === 'odd' ? '单周' : '双周';
+    b.dataset.val = m[b.dataset.wk] || '';
+  });
 }
 
 function drawColors(){
@@ -638,6 +824,13 @@ function drawColors(){
 document.addEventListener('click', ev => {
   const sw = ev.target.closest('.sw');
   if(sw){ pickedColor = sw.dataset.c; drawColors(); return; }
+
+  const wq = ev.target.closest('[data-wk]');
+  if(wq){ $('inWeeks').value = wq.dataset.val || ''; toast('周次填好了，别忘了保存'); return; }
+
+  if(ev.target.closest('#wkPrev')){ viewWeek = Math.max(1, (viewWeek || currentWeek()) - 1); renderWeekBar(); renderGrid(); renderToday(); return; }
+  if(ev.target.closest('#wkNext')){ viewWeek = Math.min(D.weeksTotal || 20, (viewWeek || currentWeek()) + 1); renderWeekBar(); renderGrid(); renderToday(); return; }
+  if(ev.target.closest('#wkNow')){ viewWeek = 0; renderWeekBar(); renderGrid(); renderToday(); return; }
 
   const sid = ev.target.closest('[data-sid]');
   if(sid){
@@ -680,7 +873,8 @@ $('btnSave').onclick = () => {
   const data = {
     day: editing.d, slot: editing.s,
     name, room: $('inRoom').value.trim(),
-    teacher: $('inTeacher').value.trim(), color: pickedColor
+    teacher: $('inTeacher').value.trim(), color: pickedColor,
+    weeks: $('inWeeks').value.trim()
   };
   const exist = findCourse(editing.d, editing.s);
   if(exist) Object.assign(exist, data);
@@ -707,6 +901,14 @@ function switchTab(t){
 
 /* 设置：学期名 / 时令区间 */
 $('fTerm').oninput = e => { D.term = e.target.value; save(); $('appTitle').textContent = D.term || '我的课表'; };
+$('fStart').onchange = e => {
+  if(!parseDate(e.target.value)) return;
+  D.termStart = e.target.value; save(); renderWeekBar(); renderGrid(); renderToday(); renderSettings();
+};
+$('fWeeks').onchange = e => {
+  D.weeksTotal = Math.min(30, Math.max(1, +e.target.value || 20)); save();
+  renderWeekBar(); renderGrid(); renderToday();
+};
 $('sumFrom').onchange = e => { D.summer.fromMonth = +e.target.value; save(); renderAll(); };
 $('sumTo').onchange = e => { D.summer.toMonth = +e.target.value; save(); renderAll(); };
 
