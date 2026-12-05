@@ -1,8 +1,8 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-05 18:12",
+  "updatedAt": "2026-12-05 19:02",
   "termStart": "2026-09-07",
-  "weeksTotal": 18,
+  "weeksTotal": 19,
   "days": [
     "周一",
     "周二",
@@ -348,7 +348,26 @@
           "weeks": "14-16"
         }
       ],
-      "overrides": []
+      "overrides": [
+        {
+          "week": 16,
+          "day": 2,
+          "slot": 1,
+          "name": "化学实验考试",
+          "room": "新60117",
+          "teacher": "",
+          "color": "#2f6df6"
+        },
+        {
+          "week": 17,
+          "day": 1,
+          "slot": 1,
+          "name": "机化学实考试",
+          "room": "新1107",
+          "teacher": "",
+          "color": "#f0852e"
+        }
+      ]
     },
     {
       "id": "cqwu",
