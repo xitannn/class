@@ -291,7 +291,11 @@ input:focus,select:focus{border-color:#b9cdfb;background:#fff}
       <label class="f">数据文件路径</label>
       <input id="fPath" value="data.json">
       <label class="f">访问令牌 Token（只存本机，用于写入）</label>
-      <input id="fToken" type="password" placeholder="github_pat_… 或 ghp_…">
+      <div style="display:flex;gap:8px;align-items:stretch">
+        <input id="fToken" type="password" placeholder="github_pat_… 或 ghp_…" style="flex:1">
+        <button class="mini" id="btnEye" style="flex:none;padding:0 10px;font-size:11.5px">显示</button>
+        <button class="mini" id="btnCopyToken" style="flex:none;padding:0 10px;font-size:11.5px">复制</button>
+      </div>
       <button class="btn" id="btnPublish">发布 / 更新到网站</button>
       <div class="msg info" id="pubMsg"></div>
       <div class="urlbox" id="urlBox" style="display:none"></div>
@@ -1203,6 +1207,26 @@ function showUrl(u){
     `<b style="color:#1b2030;word-break:break-all">${esc(u)}</b>`;
 }
 
+$('btnEye').onclick = () => {
+  const el = $('fToken');
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  $('btnEye').textContent = show ? '隐藏' : '显示';
+};
+
+$('btnCopyToken').onclick = async () => {
+  const v = $('fToken').value.trim();
+  if(!v){ toast('输入框里还没有令牌'); return; }
+  try{
+    await navigator.clipboard.writeText(v);
+    toast('令牌已复制');
+  }catch(e){
+    $('fToken').type = 'text';
+    $('fToken').select();
+    toast('已选中，长按复制');
+  }
+};
+
 $('btnPublish').onclick = async () => {
   const owner = $('fOwner').value.trim();
   const repo  = $('fRepo').value.trim();
@@ -1692,3 +1716,4 @@ $('btnOcrImport').onclick = () => {
 </script>
 </body>
 </html>
+<!-- （注：内容由AI生成） -->
