@@ -53,6 +53,11 @@ h1{margin:0;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.4px
 .weekbar .now{flex:none;border:none;border-radius:11px;background:#e9f1ff;color:#2f6df6;
   font-size:12px;font-weight:700;padding:10px 11px;font-family:inherit;cursor:pointer}
 .weekbar .now.off{background:#eef1f7;color:#a8b1c4}
+.viewrow{display:flex;justify-content:flex-end;margin:8px 0 0}
+.vtoggle{border:none;border-radius:20px;background:#fff;color:#77839b;font-size:11.5px;
+  font-weight:600;padding:7px 12px;font-family:inherit;cursor:pointer;
+  box-shadow:0 1px 3px rgba(23,44,95,.08)}
+.vtoggle.on{background:#e9f1ff;color:#2f6df6}
 /* 今日卡 */
 .today{margin-top:12px;border-radius:16px;padding:15px 16px;color:#fff;
   background:linear-gradient(135deg,#5b8bff 0%,#3f6ff0 55%,#2f5ede 100%);
@@ -171,6 +176,10 @@ h1{margin:0;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.4px
     <button class="now" id="wkNow">本周</button>
   </div>
 
+  <div class="viewrow" id="viewrow" style="display:none">
+    <button class="vtoggle" id="vToggle">只看当周</button>
+  </div>
+
   <div id="body">
     <div class="skel"></div>
     <div class="skel" style="height:340px"></div>
@@ -214,11 +223,13 @@ var SRC_KEY = 'tt-view-src-v1';
 var DATA_KEY = 'tt-view-data-v1';
 var SCH_KEY = 'tt-view-school-v1';
 var WEEK_KEY = 'tt-view-week-v1';
+var HIDE_KEY = 'tt-view-hideoff-v1';
 
 var src = '';
 var data = null;
 var schoolId = '';
 var viewWeek = 0;      // 0 = 跟随本周
+var hideOff = true;    // 只看当周，不显示其它周的课
 var lastFetch = 0;
 var loading = false;
 
@@ -366,6 +377,7 @@ function readCfg(){
   if(q){ src = q; try{ localStorage.setItem(SRC_KEY, q); }catch(e){} }
   try{ schoolId = localStorage.getItem(SCH_KEY) || ''; }catch(e){}
   try{ viewWeek = parseInt(localStorage.getItem(WEEK_KEY) || '0', 10) || 0; }catch(e){ viewWeek = 0; }
+  try{ var hh = localStorage.getItem(HIDE_KEY); if(hh !== null) hideOff = (hh === '1'); }catch(e){}
 }
 function saveCfg(){
   try{
@@ -452,7 +464,7 @@ function renderAll(){
   $('termName').textContent = data.term || '我的课表';
   $('subline').innerHTML = '<span>' + esc(sc ? sc.name : '') + '</span><i class="dot"></i><span>' +
     esc(seasonLabel()) + '</span>';
-  $('hint').innerHTML = '共 ' + weeksTotal() + ' 周 · ' +
+  $('hint').innerHTML = (hideOff ? '只看当周 · ' : '') + '共 ' + weeksTotal() + ' 周 · ' +
     (data.updatedAt ? '更新于 ' + esc(data.updatedAt) : '点 ⟳ 刷新') + ' · 点格子看详情';
 
   renderSchools();
@@ -488,6 +500,10 @@ function renderWeekbar(){
   $('wkPrev').disabled = w <= 1;
   $('wkNext').disabled = w >= max;
   $('wkNow').className = 'now' + (w === cw ? ' off' : '');
+  var vt = $('vToggle');
+  $('viewrow').style.display = 'flex';
+  vt.textContent = hideOff ? '只看当周' : '显示全部';
+  vt.className = 'vtoggle' + (hideOff ? ' on' : '');
 }
 
 function rangeText(w){
@@ -551,6 +567,7 @@ function gridHtml(){
     h += '<div class="sl"><b>' + esc(sl.name || ('第' + (si+1) + '节')) + '</b><i>' + esc(sl.start || '') + '</i></div>';
     for(var d = 0; d < days.length; d++){
       var cell = cellAt(w, d, si);
+      if(hideOff && cell && !cell.stop && !cell.on) cell = null;
       if(!cell){ h += '<div class="cell"></div>'; continue; }
       if(cell.stop){
         h += '<div class="cell has stop" data-day="' + d + '" data-slot="' + si + '">' +
@@ -640,6 +657,15 @@ $('wkNext').onclick = function(){
   var cw = curWeek(), w = viewWeek <= 0 ? cw : viewWeek;
   if(w < weeksTotal()){ viewWeek = w + 1; saveCfg(); renderWeekbar(); $('body').innerHTML = todayHtml() + gridHtml(); bindBody(); }
 };
+$('vToggle').onclick = function(){
+  hideOff = !hideOff;
+  try{ localStorage.setItem(HIDE_KEY, hideOff ? '1' : '0'); }catch(e){}
+  renderWeekbar();
+  $('body').innerHTML = todayHtml() + gridHtml();
+  bindBody();
+  flash(hideOff ? '只显示当周课表' : '显示全部课程');
+};
+
 $('wkNow').onclick = function(){
   viewWeek = 0; saveCfg(); renderWeekbar(); $('body').innerHTML = todayHtml() + gridHtml(); bindBody();
 };
