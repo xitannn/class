@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-07 08:28",
+  "updatedAt": "2026-12-07 10:45",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -483,6 +483,15 @@
           "room": "1103",
           "teacher": "",
           "color": "#12a678"
+        },
+        {
+          "week": 17,
+          "day": 0,
+          "slot": 1,
+          "name": "英语考试",
+          "room": "",
+          "teacher": "",
+          "color": "#7c5cf5"
         }
       ]
     }
