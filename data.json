@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-07 10:45",
+  "updatedAt": "2026-12-07 10:50",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -492,6 +492,51 @@
           "room": "",
           "teacher": "",
           "color": "#7c5cf5"
+        },
+        {
+          "week": 15,
+          "day": 6,
+          "slot": 1,
+          "name": "数据分析考试",
+          "room": "",
+          "teacher": "",
+          "color": "#b08327"
+        },
+        {
+          "week": 16,
+          "day": 5,
+          "slot": 0,
+          "name": "不晓得考试",
+          "room": "",
+          "teacher": "",
+          "color": "#12a678"
+        },
+        {
+          "week": 16,
+          "day": 5,
+          "slot": 1,
+          "name": "不晓得考试",
+          "room": "",
+          "teacher": "",
+          "color": "#12a678"
+        },
+        {
+          "week": 17,
+          "day": 1,
+          "slot": 2,
+          "name": "不晓得考试",
+          "room": "",
+          "teacher": "",
+          "color": "#f0852e"
+        },
+        {
+          "week": 17,
+          "day": 1,
+          "slot": 3,
+          "name": "不晓得考试",
+          "room": "",
+          "teacher": "",
+          "color": "#f0852e"
         }
       ]
     }
