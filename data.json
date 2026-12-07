@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-06 18:42",
+  "updatedAt": "2026-12-07 08:28",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -468,10 +468,19 @@
         },
         {
           "week": 14,
-          "day": 0,
+          "day": 2,
           "slot": 4,
           "name": "农业工程学",
-          "room": "",
+          "room": "1103",
+          "teacher": "",
+          "color": "#12a678"
+        },
+        {
+          "week": 14,
+          "day": 3,
+          "slot": 4,
+          "name": "农业工程学",
+          "room": "1103",
           "teacher": "",
           "color": "#12a678"
         }
