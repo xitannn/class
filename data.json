@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-07 11:00",
+  "updatedAt": "2026-12-07 11:12",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -426,7 +426,7 @@
           "day": 1,
           "slot": 0,
           "name": "专业英语",
-          "room": "",
+          "room": "2302",
           "teacher": "",
           "color": "#7c5cf5"
         },
@@ -435,7 +435,7 @@
           "day": 1,
           "slot": 2,
           "name": "习概",
-          "room": "",
+          "room": "1204",
           "teacher": "",
           "color": "#e0567a"
         },
@@ -444,7 +444,7 @@
           "day": 3,
           "slot": 2,
           "name": "农业遥感",
-          "room": "",
+          "room": "电脑",
           "teacher": "",
           "color": "#b08327"
         },
@@ -453,7 +453,7 @@
           "day": 4,
           "slot": 0,
           "name": "神经网络",
-          "room": "数字园林实验室",
+          "room": "107",
           "teacher": "",
           "color": "#12a678"
         },
@@ -462,7 +462,7 @@
           "day": 4,
           "slot": 1,
           "name": "神经网络",
-          "room": "数字园林实验室",
+          "room": "107",
           "teacher": "",
           "color": "#0e9fbb"
         },
@@ -579,7 +579,7 @@
           "day": 4,
           "slot": 0,
           "name": "神经网络",
-          "room": "",
+          "room": "107",
           "teacher": "",
           "color": "#12a678"
         },
@@ -588,7 +588,7 @@
           "day": 4,
           "slot": 1,
           "name": "神经网络",
-          "room": "",
+          "room": "107",
           "teacher": "",
           "color": "#12a678"
         }
