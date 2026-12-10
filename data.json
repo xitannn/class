@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-10 14:02",
+  "updatedAt": "2026-12-10 16:15",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -410,7 +410,17 @@
           ]
         }
       },
-      "courses": [],
+      "courses": [
+        {
+          "day": 4,
+          "slot": 2,
+          "weeks": "",
+          "name": "胡凯",
+          "room": "",
+          "teacher": "",
+          "color": "#e0567a"
+        }
+      ],
       "overrides": [
         {
           "week": 14,
@@ -447,24 +457,6 @@
           "room": "电脑",
           "teacher": "",
           "color": "#b08327"
-        },
-        {
-          "week": 14,
-          "day": 4,
-          "slot": 0,
-          "name": "停课",
-          "room": "",
-          "teacher": "",
-          "color": "#12a678"
-        },
-        {
-          "week": 14,
-          "day": 4,
-          "slot": 1,
-          "name": "停课",
-          "room": "",
-          "teacher": "",
-          "color": "#0e9fbb"
         },
         {
           "week": 14,
@@ -600,6 +592,24 @@
           "room": "",
           "teacher": "",
           "color": "#12a678"
+        },
+        {
+          "week": 14,
+          "day": 4,
+          "slot": 2,
+          "name": "胡凯",
+          "room": "",
+          "teacher": "",
+          "color": "#e0567a"
+        },
+        {
+          "week": 14,
+          "day": 4,
+          "slot": 3,
+          "name": "胡凯",
+          "room": "",
+          "teacher": "",
+          "color": "#e0567a"
         }
       ]
     }
