@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-10 16:15",
+  "updatedAt": "2026-12-13 13:26",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -410,17 +410,7 @@
           ]
         }
       },
-      "courses": [
-        {
-          "day": 4,
-          "slot": 2,
-          "weeks": "",
-          "name": "胡凯",
-          "room": "",
-          "teacher": "",
-          "color": "#e0567a"
-        }
-      ],
+      "courses": [],
       "overrides": [
         {
           "week": 14,
