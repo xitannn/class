@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-14 19:15",
+  "updatedAt": "2026-12-15 12:07",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -461,7 +461,7 @@
           "week": 17,
           "day": 0,
           "slot": 1,
-          "name": "英语考试",
+          "name": "生物技术考试",
           "room": "",
           "teacher": "",
           "color": "#7c5cf5"
@@ -476,37 +476,10 @@
           "color": "#b08327"
         },
         {
-          "week": 16,
-          "day": 5,
-          "slot": 0,
-          "name": "不晓得考试",
-          "room": "",
-          "teacher": "",
-          "color": "#12a678"
-        },
-        {
-          "week": 16,
-          "day": 5,
-          "slot": 1,
-          "name": "不晓得考试",
-          "room": "",
-          "teacher": "",
-          "color": "#12a678"
-        },
-        {
           "week": 17,
           "day": 1,
           "slot": 2,
-          "name": "不晓得考试",
-          "room": "",
-          "teacher": "",
-          "color": "#f0852e"
-        },
-        {
-          "week": 17,
-          "day": 1,
-          "slot": 3,
-          "name": "不晓得考试",
+          "name": "英语考试",
           "room": "",
           "teacher": "",
           "color": "#f0852e"
@@ -569,16 +542,7 @@
           "week": 17,
           "day": 2,
           "slot": 2,
-          "name": "envi考试",
-          "room": "",
-          "teacher": "",
-          "color": "#12a678"
-        },
-        {
-          "week": 17,
-          "day": 2,
-          "slot": 3,
-          "name": "envi考试",
+          "name": "农业遥感考试",
           "room": "",
           "teacher": "",
           "color": "#12a678"
@@ -609,6 +573,51 @@
           "room": "",
           "teacher": "",
           "color": "#5b6b8c"
+        },
+        {
+          "week": 16,
+          "day": 6,
+          "slot": 4,
+          "name": "习概考试",
+          "room": "",
+          "teacher": "",
+          "color": "#e0567a"
+        },
+        {
+          "week": 17,
+          "day": 3,
+          "slot": 1,
+          "name": "农产品加工考试",
+          "room": "",
+          "teacher": "",
+          "color": "#12a678"
+        },
+        {
+          "week": 18,
+          "day": 1,
+          "slot": 3,
+          "name": "神经网络考试",
+          "room": "",
+          "teacher": "",
+          "color": "#12a678"
+        },
+        {
+          "week": 18,
+          "day": 2,
+          "slot": 3,
+          "name": "农业工程考试",
+          "room": "",
+          "teacher": "",
+          "color": "#0e9fbb"
+        },
+        {
+          "week": 18,
+          "day": 4,
+          "slot": 3,
+          "name": "农业物联网考试",
+          "room": "",
+          "teacher": "",
+          "color": "#b08327"
         }
       ]
     }
