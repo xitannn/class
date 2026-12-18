@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-18 11:16",
+  "updatedAt": "2026-12-18 20:43",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -639,7 +639,7 @@
           "day": 5,
           "slot": 1,
           "name": "农业物联网",
-          "room": "",
+          "room": "3716",
           "teacher": "",
           "color": "#0e9fbb"
         },
