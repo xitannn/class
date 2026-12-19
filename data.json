@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-18 20:43",
+  "updatedAt": "2026-12-19 17:50",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -768,6 +768,42 @@
           "room": "1103",
           "teacher": "",
           "color": "#b08327"
+        },
+        {
+          "week": 16,
+          "day": 0,
+          "slot": 3,
+          "name": "神经网络",
+          "room": "1213",
+          "teacher": "",
+          "color": "#f0852e"
+        },
+        {
+          "week": 16,
+          "day": 0,
+          "slot": 4,
+          "name": "神经网络",
+          "room": "",
+          "teacher": "",
+          "color": "#f0852e"
+        },
+        {
+          "week": 16,
+          "day": 2,
+          "slot": 0,
+          "name": "神经网络",
+          "room": "3716",
+          "teacher": "",
+          "color": "#e0567a"
+        },
+        {
+          "week": 16,
+          "day": 2,
+          "slot": 1,
+          "name": "神经网络",
+          "room": "",
+          "teacher": "",
+          "color": "#e0567a"
         }
       ]
     }
