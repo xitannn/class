@@ -1,6 +1,6 @@
 {
   "term": "2026-2027 学年 第 1 学期",
-  "updatedAt": "2026-12-20 12:54",
+  "updatedAt": "2026-12-21 14:04",
   "termStart": "2026-09-07",
   "weeksTotal": 19,
   "days": [
@@ -366,6 +366,42 @@
           "room": "新1107",
           "teacher": "",
           "color": "#f0852e"
+        },
+        {
+          "week": 18,
+          "day": 0,
+          "slot": 2,
+          "name": "大学英语",
+          "room": "",
+          "teacher": "新3-南701j",
+          "color": "#7c5cf5"
+        },
+        {
+          "week": 18,
+          "day": 2,
+          "slot": 1,
+          "name": "大学物理",
+          "room": "",
+          "teacher": "60322",
+          "color": "#2f6df6"
+        },
+        {
+          "week": 18,
+          "day": 4,
+          "slot": 3,
+          "name": "分析化学",
+          "room": "113",
+          "teacher": "",
+          "color": "#b08327"
+        },
+        {
+          "week": 19,
+          "day": 0,
+          "slot": 3,
+          "name": "分析化学实验考试",
+          "room": "114",
+          "teacher": "",
+          "color": "#e0567a"
         }
       ]
     },
